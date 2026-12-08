@@ -12,6 +12,7 @@ import '../../../shared/custom_dropdown.dart';
 import '../../../shared/custom_textfield.dart';
 import '../../../shared/footer.dart';
 import '../../../shared/rut.dart';
+import '../../../shared/rut_field.dart';
 import '../../../shared/toast_message.dart';
 import 'pos_printer_functions.dart';
 import 'settings_funtions.dart';
@@ -150,7 +151,8 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
     _currentCityName = settings['cityName']?.toString() ?? '';
 
     nameController.text = settings['name']?.toString() ?? '';
-    taxIdController.text = settings['taxId']?.toString() ?? '';
+    final taxId = settings['taxId']?.toString() ?? '';
+    taxIdController.text = Rut.format(taxId) ?? taxId; //? Se muestra con puntos; se guarda normalizado.
     phoneController.text = settings['phone']?.toString() ?? '';
     emailController.text = settings['email']?.toString() ?? '';
     addressController.text = settings['address1']?.toString() ?? '';
@@ -642,12 +644,10 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
                     final isWide = constraints.maxWidth >= 520;
                     final children = [
                       TextfieldTheme(controlador: nameController, texto: AppLocale.orgName.getString(context), icono: Icons.corporate_fare),
-                      TextfieldTheme(
-                        controlador: taxIdController,
-                        texto: '${AppLocale.identificationNumber.getString(context)} *',
-                        pista: AppLocale.rutHint.getString(context),
-                        icono: Icons.badge_outlined,
-                        colorEmpty: !_isRutValid,
+                      RutField(
+                        controller: taxIdController,
+                        label: '${AppLocale.identificationNumber.getString(context)} *',
+                        icon: Icons.badge_outlined,
                       ),
                     ];
 
@@ -656,6 +656,8 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
                     }
 
                     return Row(
+                      //? Arriba: el mensaje de error del RUT agrega alto y no debe desalinear el nombre.
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(child: children[0]),
                         const SizedBox(width: 16),

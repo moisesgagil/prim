@@ -145,6 +145,7 @@ class AppLocale {
   static const String rutReq = 'rutReq';
   static const String rutHint = 'rutHint';
   static const String invalidRut = 'invalidRut';
+  static const String rutWrongCheckDigit = 'rutWrongCheckDigit';
   static const String email = 'email';
   static const String addressReq = 'addressReq';
   static const String createCustomer = 'createCustomer';
@@ -978,6 +979,7 @@ class AppLocale {
     rutReq: 'RUT *',
     rutHint: '12345678-5',
     invalidRut: 'Invalid RUT. Use the format 12345678-5',
+    rutWrongCheckDigit: 'Invalid RUT: the check digit should be {dv}',
     security: 'Security',
     weak: 'Weak',
     medium: 'Medium',
@@ -1487,6 +1489,7 @@ class AppLocale {
     rutReq: 'RUT *',
     rutHint: '12345678-5',
     invalidRut: 'RUT inválido. Use el formato 12345678-5',
+    rutWrongCheckDigit: 'RUT inválido: el dígito verificador debería ser {dv}',
     security: 'Seguridad',
     weak: 'Débil',
     medium: 'Medio',

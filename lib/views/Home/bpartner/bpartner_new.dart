@@ -3,6 +3,7 @@ import 'package:flutter_localization/flutter_localization.dart';
 import 'package:primware/shared/custom_container.dart';
 import 'package:primware/shared/custom_spacer.dart';
 import 'package:primware/shared/rut.dart';
+import 'package:primware/shared/rut_field.dart';
 import 'package:primware/shared/toast_message.dart';
 import '../../../shared/button.widget.dart';
 import '../../../shared/custom_dropdown.dart';
@@ -177,7 +178,7 @@ class _BPartnerNewPageState extends State<BPartnerNewPage> {
                         )
                       : const SizedBox(),
                   const SizedBox(height: CustomSpacer.medium),
-                  TextfieldTheme(controlador: taxController, texto: AppLocale.rutReq.getString(context), pista: AppLocale.rutHint.getString(context), colorEmpty: !Rut.isValid(taxController.text), inputType: TextInputType.text),
+                  RutField(controller: taxController, label: AppLocale.rutReq.getString(context)),
                   const SizedBox(height: CustomSpacer.medium),
                   TextfieldTheme(controlador: emailController, texto: AppLocale.email.getString(context), colorEmpty: !isValidEmail(emailController.text), inputType: TextInputType.emailAddress),
                   const SizedBox(height: CustomSpacer.medium),

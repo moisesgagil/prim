@@ -3,6 +3,7 @@ import 'package:flutter_localization/flutter_localization.dart';
 import 'package:primware/shared/custom_container.dart';
 import 'package:primware/shared/custom_spacer.dart';
 import 'package:primware/shared/rut.dart';
+import 'package:primware/shared/rut_field.dart';
 import '../../../shared/button.widget.dart';
 import '../../../shared/custom_dropdown.dart';
 import '../../../shared/footer.dart';
@@ -45,7 +46,8 @@ class _BPartnerDetailPageState extends State<BPartnerDetailPage> {
 
     // Precargar datos del tercero
     nameController.text = widget.bpartner['name'] ?? '';
-    taxController.text = widget.bpartner['TaxID'] ?? '';
+    final String taxId = widget.bpartner['TaxID'] ?? '';
+    taxController.text = Rut.format(taxId) ?? taxId; //? Se muestra con puntos; se guarda normalizado.
     locationController.text = widget.bpartner['location'] ?? '';
     emailController.text = widget.bpartner['email'] ?? '';
     locationController.text = widget.bpartner['locationName'] ?? '';
@@ -225,12 +227,9 @@ class _BPartnerDetailPageState extends State<BPartnerDetailPage> {
                           },
                         ),
                   const SizedBox(height: CustomSpacer.medium),
-                  TextfieldTheme(
-                    controlador: taxController,
-                    texto: AppLocale.rutReq.getString(context),
-                    pista: AppLocale.rutHint.getString(context),
-                    colorEmpty: !Rut.isValid(taxController.text),
-                    inputType: TextInputType.text,
+                  RutField(
+                    controller: taxController,
+                    label: AppLocale.rutReq.getString(context),
                   ),
                   const SizedBox(height: CustomSpacer.medium),
                   TextfieldTheme(
