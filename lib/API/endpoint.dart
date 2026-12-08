@@ -7,9 +7,11 @@ class Base {
 }
 
 class EndPoints {
-  static String get fePACConfig => '${Base.baseURL}/api/v1/models/FE_PAC_Config';
-  static String get fePAC => '${Base.baseURL}/api/v1/models/FE_PAC';
   static String get postUserAuth => '${Base.baseURL}/api/v1/auth/tokens';
+
+  /// URL de un modelo por nombre de tabla. Se usa para tablas de plugins cuyos nombres viven
+  /// en su propio archivo de constantes (p. ej. `lib/API/sii/sii_fields.dart`).
+  static String model(String tableName) => '${Base.baseURL}/api/v1/models/$tableName';
 
   static String get adUser => '${Base.baseURL}/api/v1/models/AD_User';
 
@@ -210,8 +212,6 @@ class Processes {
       '${Base.baseURL}/api/v1/processes/cds_closecash_process'; // Action
   static String get closeCash =>
       '${Base.baseURL}/api/v1/processes/closecash'; // Report
-  static String get syncFE =>
-      '${Base.baseURL}/api/v1/processes/factelecsyncinvoice'; // process to sync factura electronica
   static String get createCreditMemo =>
       '${Base.baseURL}/api/v1/processes/cds-invoicecreatecreditmemo';
   static String get orderExecuteDocAction =>

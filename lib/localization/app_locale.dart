@@ -1,18 +1,9 @@
 class AppLocale {
-  static const String ticketUsingCUFE = 'ticketUsingCUFE';
-  static const String pacResolutionDate = 'pacResolutionDate';
-  static const String pacResolutionNumber = 'pacResolutionNumber';
-  static const String pacQualifiedProvider = 'pacQualifiedProvider';
-  static const String pacTaxId = 'pacTaxId';
-  static const String pacValidatedBy = 'pacValidatedBy';
-  static const String pacValidationLegend = 'pacValidationLegend';
-  static const String ticketElectronicInvoiceAuxiliaryTitle = 'ticketElectronicInvoiceAuxiliaryTitle';
   static const String ticketChangeAmountLabel = 'ticketChangeAmountLabel';
   static const String ticketAmountPaidLabel = 'ticketAmountPaidLabel';
   static const String ticketTotalDiscountLabel = 'ticketTotalDiscountLabel';
   static const String ticketInvoiceIssueDateLabel = 'ticketInvoiceIssueDateLabel';
   static const String ticketFiscalBillingPointLabel = 'ticketFiscalBillingPointLabel';
-  static const String ticketElectronicInvoiceNumberLabel = 'ticketElectronicInvoiceNumberLabel';
   static const String ticketItemAmountLabel = 'ticketItemAmountLabel';
   static const String ticketUnitPriceLabel = 'ticketUnitPriceLabel';
   static const String ticketQuantityLabel = 'ticketQuantityLabel';
@@ -33,8 +24,6 @@ class AppLocale {
   static const String ticketTotalLabel = 'ticketTotalLabel';
   static const String ticketNetTotalLabel = 'ticketNetTotalLabel';
   static const String ticketGrandTotalLabel = 'ticketGrandTotalLabel';
-  static const String ticketElectronicInvoiceTitle = 'ticketElectronicInvoiceTitle';
-  static const String ticketInvoiceAccessKeyConsultation = 'ticketInvoiceAccessKeyConsultation';
   static const String ticketReceiptNumberLabel = 'ticketReceiptNumberLabel';
   static const String ticketServedByLabel = 'ticketServedByLabel';
   static const String ticketIdentificationLabel = 'ticketIdentificationLabel';
@@ -45,11 +34,8 @@ class AppLocale {
   static const String ticketPaymentMethodsLabel = 'ticketPaymentMethodsLabel';
   static const String ticketOtherPaymentMethod = 'ticketOtherPaymentMethod';
   static const String ticketNetBeforeITBMSLabel = 'ticketNetBeforeITBMSLabel';
-  static const String ticketAuthorizationProtocolLabel = 'ticketAuthorizationProtocolLabel';
-  static const String ticketScanInvoiceQRCode = 'ticketScanInvoiceQRCode';
   static const String ticketPhoneShortLabel = 'ticketPhoneShortLabel';
   static const String ticketCashCustomerLabel = 'ticketCashCustomerLabel';
-  static const String ticketElectronicInvoiceQRCodeLabel = 'ticketElectronicInvoiceQRCodeLabel';
   static const String ticketProtocolShortLabel = 'ticketProtocolShortLabel';
 
   static const String jan = 'jan';
@@ -110,13 +96,11 @@ class AppLocale {
   static const String onlyMyRecords = 'onlyMyRecords';
   static const String server = 'server';
   static const String seeReceipt = 'seeReceipt';
-  static const String retryFE = 'retryFE';
   static const String lang = 'lang';
   static const String newOrder = 'newOrder';
   static const String customer = 'customer';
   static const String process = 'process';
   static const String cancel = 'cancel';
-  static const String electronicBill = 'electronicBill';
   static const String selectRole = 'selectRole';
   static const String company = 'company';
   static const String seller = 'seller';
@@ -327,10 +311,6 @@ class AppLocale {
   static const String cannotUndoWarning = 'cannotUndoWarning';
   static const String completeOrderTitle = 'completeOrderTitle';
   static const String completeOrderBody = 'completeOrderBody';
-  static const String syncFETitle = 'syncFETitle';
-  static const String syncFEBody = 'syncFEBody';
-  static const String invoiceSentSuccess = 'invoiceSentSuccess';
-  static const String invoiceSendError = 'invoiceSendError';
   static const String noDocTypesAvailable = 'noDocTypesAvailable';
   static const String documentType = 'documentType';
   static const String copyToNewDocument = 'copyToNewDocument';
@@ -508,20 +488,11 @@ class AppLocale {
   static const String returnValidationError = 'returnValidationError';
 
   static const Map<String, dynamic> en = {
-    ticketUsingCUFE: 'using the CUFE:',
-    pacResolutionDate: 'dated {date}',
-    pacResolutionNumber: 'Resolution No. {resolution}',
-    pacQualifiedProvider: 'Qualified Authorized Provider',
-    pacTaxId: 'RUC {taxId}',
-    pacValidatedBy: 'Document validated by {name}',
-    pacValidationLegend: 'Document validated by {name} with RUC {taxId}, a Qualified Authorized Provider, Resolution No. {resolution} dated {date}.',
-    ticketElectronicInvoiceAuxiliaryTitle: 'Electronic Invoice Auxiliary Receipt',
     ticketChangeAmountLabel: 'Change',
     ticketAmountPaidLabel: 'Amount paid',
     ticketTotalDiscountLabel: 'Total discount',
     ticketInvoiceIssueDateLabel: 'Issue date',
     ticketFiscalBillingPointLabel: 'Billing point',
-    ticketElectronicInvoiceNumberLabel: 'FE number',
     ticketItemAmountLabel: 'Item amount',
     ticketUnitPriceLabel: 'Unit price',
     ticketQuantityLabel: 'Quantity',
@@ -542,8 +513,6 @@ class AppLocale {
     ticketTotalLabel: 'Total',
     ticketNetTotalLabel: 'Net total',
     ticketGrandTotalLabel: 'Grand total',
-    ticketElectronicInvoiceTitle: 'ELECTRONIC INVOICE',
-    ticketInvoiceAccessKeyConsultation: 'Consult using the access key at:',
     ticketReceiptNumberLabel: 'Receipt',
     ticketServedByLabel: 'Served by',
     ticketIdentificationLabel: 'Identification',
@@ -554,11 +523,8 @@ class AppLocale {
     ticketPaymentMethodsLabel: 'Payment methods:',
     ticketOtherPaymentMethod: 'Other',
     ticketNetBeforeITBMSLabel: 'Net before ITBMS',
-    ticketAuthorizationProtocolLabel: 'Authorization protocol',
-    ticketScanInvoiceQRCode: 'or scan the QR code:',
     ticketPhoneShortLabel: 'Phone',
     ticketCashCustomerLabel: 'CASH CUSTOMER',
-    ticketElectronicInvoiceQRCodeLabel: 'FE QR',
     ticketProtocolShortLabel: 'Protocol',
 
     heldTickets: 'Held tickets',
@@ -761,12 +727,8 @@ class AppLocale {
     documentType: 'Commercial Operation Type',
     thisMonth: 'This month',
     noDocTypesAvailable: 'No document types available to convert.',
-    invoiceSentSuccess: 'Invoice sent successfully',
-    invoiceSendError: 'Error sending invoice',
     completeOrderTitle: 'Complete Order',
     completeOrderBody: 'Are you sure you want to complete this order?',
-    syncFETitle: 'Sync Electronic Invoice',
-    syncFEBody: 'Are you sure you want to sync this electronic invoice?',
     confirmCreditNoteTitle: 'Confirm Credit Note',
     confirmCreditNoteBody: 'Are you sure you want to convert to a credit note?',
     cannotUndoWarning: 'Remember that this action cannot be undone.',
@@ -820,7 +782,6 @@ class AppLocale {
     priceValidationRequired: 'Update changed prices before processing the order.',
     priceValidationFailed: 'Product prices could not be validated. Please retry.',
     retry: 'Retry',
-    retryFE: 'Retry Electronic Bill',
     login: 'Login',
     user: 'User',
     pass: 'Password',
@@ -860,7 +821,6 @@ class AppLocale {
     newCustomer: 'New Customer',
     nameReq: 'Name *',
     reports: 'Reports',
-    electronicBill: 'Electronic Bill',
     exist: 'Exist',
     seller: 'Seller',
     priceList: 'Price List',
@@ -1018,20 +978,11 @@ class AppLocale {
   };
 
   static const Map<String, dynamic> es = {
-    ticketUsingCUFE: 'usando el CUFE:',
-    pacResolutionDate: 'de {date}',
-    pacResolutionNumber: 'Resolución No. {resolution}',
-    pacQualifiedProvider: 'es Proveedor Autorizado Calificado',
-    pacTaxId: 'con RUC {taxId}',
-    pacValidatedBy: 'Documento validado por {name}',
-    pacValidationLegend: 'Documento validado por {name} con RUC {taxId}, es Proveedor Autorizado Calificado, Resolución No. {resolution} de {date}.',
-    ticketElectronicInvoiceAuxiliaryTitle: 'Comprobante Auxiliar de Factura Electrónica',
     ticketChangeAmountLabel: 'Vuelto',
     ticketAmountPaidLabel: 'Valor pago',
     ticketTotalDiscountLabel: 'Descuento total',
     ticketInvoiceIssueDateLabel: 'Fecha de emisión',
     ticketFiscalBillingPointLabel: 'Punto de facturación',
-    ticketElectronicInvoiceNumberLabel: 'Número FE',
     ticketItemAmountLabel: 'Valor del ítem',
     ticketUnitPriceLabel: 'Precio unitario',
     ticketQuantityLabel: 'Cantidad',
@@ -1052,8 +1003,6 @@ class AppLocale {
     ticketTotalLabel: 'Total',
     ticketNetTotalLabel: 'Total Bruto',
     ticketGrandTotalLabel: 'Grand Total',
-    ticketElectronicInvoiceTitle: 'FACTURA ELECTRÓNICA',
-    ticketInvoiceAccessKeyConsultation: 'Consulte por la clave de acceso en:',
     ticketReceiptNumberLabel: 'Recibo',
     ticketServedByLabel: 'Atendido por',
     ticketIdentificationLabel: 'Cédula',
@@ -1064,11 +1013,8 @@ class AppLocale {
     ticketPaymentMethodsLabel: 'Formas de Pago:',
     ticketOtherPaymentMethod: 'Otro',
     ticketNetBeforeITBMSLabel: 'Neto sin ITBMS',
-    ticketAuthorizationProtocolLabel: 'Protocolo de Autorización',
-    ticketScanInvoiceQRCode: 'o escaneando el código QR:',
     ticketPhoneShortLabel: 'Tel',
     ticketCashCustomerLabel: 'CONTADO',
-    ticketElectronicInvoiceQRCodeLabel: 'QR FE',
     ticketProtocolShortLabel: 'Prot',
 
     heldTickets: 'Tickets en espera',
@@ -1272,12 +1218,8 @@ class AppLocale {
     copyToNewDocument: 'Copiar a nueva operación',
     documentType: 'Tipo de operación comercial',
     noDocTypesAvailable: 'No hay tipos de documento disponibles para convertir.',
-    invoiceSentSuccess: 'Factura enviada con éxito',
-    invoiceSendError: 'Error al enviar la factura',
     completeOrderTitle: 'Completar Orden',
     completeOrderBody: '¿Seguro que desea completar esta orden?',
-    syncFETitle: 'Sincronizar Factura Electrónica',
-    syncFEBody: '¿Seguro que desea sincronizar esta factura electrónica?',
     confirmCreditNoteTitle: 'Confirmar Nota de Crédito',
     confirmCreditNoteBody: '¿Seguro que quiere convertir a nota de crédito?',
     cannotUndoWarning: 'Recuerde que esta acción no se puede deshacer.',
@@ -1328,7 +1270,6 @@ class AppLocale {
     onlyMyRecords: 'Solo Mis Registros',
     lang: 'Idioma',
     arc: 'Nota de Crédito',
-    retryFE: 'Reintentar Factura Electrónica',
     newOrder: 'Nueva Orden',
     customer: 'Cliente',
     process: 'Procesar',
@@ -1353,7 +1294,6 @@ class AppLocale {
     noAccount: '¿No tienes una cuenta?',
     register: 'Regístrate',
     refresh: 'Actualizar',
-    electronicBill: 'Factura Electrónica',
     newCustomer: 'Cliente nuevo',
     nameReq: 'Nombre *',
     personTypeReq: 'Tipo ID *',

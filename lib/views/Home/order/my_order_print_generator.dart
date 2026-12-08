@@ -1,22 +1,15 @@
 import 'package:primware/shared/format_amount.dart';
-import 'dart:convert';
 import 'package:primware/localization/app_locale.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:flutter/services.dart';
-import '../../../API/fe.api.dart';
 import '../../../shared/format_date.dart';
 import '../../../shared/document_number_barcode.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:intl/intl.dart';
-import '../../../API/endpoint.dart';
 import '../../../API/pos.api.dart';
-import '../../../API/token.api.dart';
 import 'order_line_helper.dart';
-
-bool hasPrintableFE(Map<String, dynamic>? info) => FESession.hasFEConfig && (info?['url']?.toString().trim().isNotEmpty ?? false);
 
 bool _hasHeaderValue(dynamic value) {
   final text = value?.toString().trim() ?? '';
@@ -149,22 +142,10 @@ Future<Uint8List> _generateGiftInvoice(Map<String, dynamic> order, {required Gif
   return pdf.save();
 }
 
-Future<Uint8List> generateOrderTicket(
-  Map<String, dynamic> order, {
-  required BuildContext context,
-  Map<String, dynamic>? electronicInvoiceInfo,
-}) async {
+Future<Uint8List> generateOrderTicket(Map<String, dynamic> order, {required BuildContext context}) async {
   // Currency formatter
   final NumberFormat nf = NumberFormat.currency(locale: 'en_US', symbol: 'B/.', decimalDigits: 2);
 
-  // Fetch FE info if order['id'] exists
-  Map<String, dynamic>? feInfo = electronicInvoiceInfo;
-  if (feInfo == null && order['id'] != null) {
-    feInfo = await fetchElectronicInvoiceInfo(orderId: order['id']);
-  }
-
-  final showFE = hasPrintableFE(feInfo);
-  final dgi = showFE ? (await rootBundle.load('assets/img/dgi.png')).buffer.asUint8List() : null;
   final pdf = pw.Document();
   final List lines = (order['C_OrderLine'] as List?) ?? const [];
 
@@ -183,26 +164,6 @@ Future<Uint8List> generateOrderTicket(
   pdf.addPage(
     pw.MultiPage(
       build: (pdfContext) => <pw.Widget>[
-        if (dgi != null) ...[
-          pw.Center(child: pw.Image(pw.MemoryImage(dgi), width: 50, fit: pw.BoxFit.contain)),
-          pw.SizedBox(height: 4),
-          pw.Center(
-            child: pw.Text(
-              AppLocale.es[AppLocale.ticketElectronicInvoiceAuxiliaryTitle] as String,
-              textAlign: pw.TextAlign.center,
-              style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
-            ),
-          ),
-          if (Localizations.localeOf(context).languageCode == 'en')
-            pw.Center(
-              child: pw.Text(
-                AppLocale.ticketElectronicInvoiceAuxiliaryTitle.getString(context),
-                textAlign: pw.TextAlign.center,
-                style: pw.TextStyle(fontSize: 9),
-              ),
-            ),
-          pw.SizedBox(height: 10),
-        ],
         // Header + General info with QR at top-right (if FE exists)
         pw.Row(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -244,22 +205,6 @@ Future<Uint8List> generateOrderTicket(
                 ],
               ),
             ),
-            if (hasPrintableFE(feInfo)) pw.SizedBox(width: 10),
-            if (hasPrintableFE(feInfo))
-              pw.Expanded(
-                flex: 2,
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.end,
-                  children: [
-                    pw.BarcodeWidget(
-                      data: feInfo?['url'] ?? '',
-                      barcode: pw.Barcode.qrCode(errorCorrectLevel: pw.BarcodeQRCorrectionLevel.medium),
-                      width: 120,
-                      height: 120,
-                    ),
-                  ],
-                ),
-              ),
           ],
         ),
 
@@ -317,29 +262,6 @@ Future<Uint8List> generateOrderTicket(
           style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 13),
         ),
         pw.SizedBox(height: 16),
-        // FE footer note (QR is shown at top-right)
-        if (hasPrintableFE(feInfo)) ...[
-          pw.Divider(),
-          pw.SizedBox(height: 6),
-          pw.Text(
-            AppLocale.ticketElectronicInvoiceTitle.getString(context),
-            textAlign: pw.TextAlign.center,
-            style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10),
-          ),
-          pw.SizedBox(height: 4),
-          if (_hasHeaderValue(feInfo?['protocolo']))
-            pw.Text(
-              '${AppLocale.ticketAuthorizationProtocolLabel.getString(context)}: ${feInfo?['protocolo']}',
-              style: pw.TextStyle(fontSize: 8),
-            ),
-          pw.Text(AppLocale.ticketInvoiceAccessKeyConsultation.getString(context), style: pw.TextStyle(fontSize: 8)),
-          pw.Text('https://dgi-fep.mef.gob.pa/Consultas/FacturasPorCUFE', style: pw.TextStyle(fontSize: 8)),
-          if (electronicInvoiceCUFE(feInfo!).isNotEmpty) ...[
-            pw.Text(AppLocale.ticketUsingCUFE.getString(context), style: pw.TextStyle(fontSize: 8)),
-            pw.Text(electronicInvoiceCUFE(feInfo), style: pw.TextStyle(fontSize: 8)),
-          ],
-          pw.SizedBox(height: 6),
-        ],
         documentNumberBarcode(docNo, isPOS: false),
         if (hasHeaderValue(POSPrinter.footer1)) pw.Text(POSPrinter.footer1!, textAlign: pw.TextAlign.center),
         if (hasHeaderValue(POSPrinter.footer2)) pw.Text(POSPrinter.footer2!, textAlign: pw.TextAlign.center),
@@ -351,71 +273,7 @@ Future<Uint8List> generateOrderTicket(
   return pdf.save();
 }
 
-Future<Map<String, dynamic>?> fetchElectronicInvoiceInfo({required int orderId}) async {
-  try {
-    final uri = Uri.parse('${EndPoints.cInvoice}?\$filter=C_Order_ID eq $orderId&\$expand=FE_InvoiceResponseLog');
-    final response = await get(uri, headers: {'Content-Type': 'application/json; charset=UTF-8', 'Authorization': Token.auth!});
-
-    if (response.statusCode != 200) {
-      CurrentLogMessage.add('FE query HTTP ${response.statusCode}', level: 'WARNING', tag: 'FE');
-      return null;
-    }
-
-    final jsonResponse = json.decode(utf8.decode(response.bodyBytes));
-    final List records = (jsonResponse['records'] as List?) ?? const [];
-    if (records.isEmpty) return null;
-
-    final invoice = records.firstWhere((record) {
-      final logs = (record['FE_InvoiceResponseLog'] as List?) ?? const [];
-      return record['RelatedInvoice_ID'] == null && logs.isNotEmpty;
-    }, orElse: () => records.firstWhere((record) => record['RelatedInvoice_ID'] == null, orElse: () => records.first));
-    final List logs = (invoice['FE_InvoiceResponseLog'] as List?) ?? const [];
-    if (logs.isEmpty) return null;
-
-    final logsSorted = [...logs]
-      ..sort((a, b) {
-        final aId = (a['id'] as num?)?.toInt() ?? 0;
-        final bId = (b['id'] as num?)?.toInt() ?? 0;
-        return bId.compareTo(aId);
-      });
-
-    final latest = logsSorted.first;
-
-    final responseCode = latest['FE_ResponseCode']?.toString() ?? '';
-    final responseMessage = latest['FE_ResponseMessage']?.toString() ?? '';
-    final cufe = _hasHeaderValue(latest['FE_ResponseCUFE'])
-        ? latest['FE_ResponseCUFE'].toString()
-        : invoice['FE_FiscalInvoiceNumber']?.toString() ?? '';
-    final protocolo = latest['FE_NroProtocoloAutorizacion']?.toString() ?? '';
-    final url = latest['FE_ResponseQR']?.toString() ?? '';
-
-    return {
-      'responseCode': responseCode,
-      'responseMessage': responseMessage,
-      'cufe': cufe,
-      'protocolo': protocolo,
-      'url': url,
-      'cInvoiceID': invoice['id'],
-      'invoice': invoice,
-    };
-  } catch (e) {
-    CurrentLogMessage.add('FE_InvoiceResponseLog: $e', level: 'WARNING', tag: 'FE');
-    return null;
-  }
-}
-
-Future<Uint8List> generatePOSTicket(
-  Map<String, dynamic> order, {
-  required BuildContext context,
-  Map<String, dynamic>? electronicInvoiceInfo,
-}) async {
-  // Consultar datos de Factura Electrónica (FE)
-  final int? orderId = (order['id'] as int?);
-  final feInfo = electronicInvoiceInfo ?? (orderId != null ? await fetchElectronicInvoiceInfo(orderId: orderId) : null);
-
-  final showFE = hasPrintableFE(feInfo);
-  final dgi = showFE ? (await rootBundle.load('assets/img/dgi.png')).buffer.asUint8List() : null;
-  final pacFooter = showFE ? buildPACFooter(context) : <String>[];
+Future<Uint8List> generatePOSTicket(Map<String, dynamic> order, {required BuildContext context}) async {
   final pdf = pw.Document();
   final pageFormat = PdfPageFormat.roll80;
 
@@ -460,21 +318,6 @@ Future<Uint8List> generatePOSTicket(
         return pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
-            if (dgi != null) ...[
-              pw.Center(child: pw.Image(pw.MemoryImage(dgi), width: 32, fit: pw.BoxFit.contain)),
-              pw.SizedBox(height: 3),
-              pw.Text(
-                AppLocale.es[AppLocale.ticketElectronicInvoiceAuxiliaryTitle] as String,
-                textAlign: pw.TextAlign.center,
-                style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 6),
-              ),
-              if (Localizations.localeOf(context).languageCode == 'en')
-                pw.Text(
-                  AppLocale.ticketElectronicInvoiceAuxiliaryTitle.getString(context),
-                  textAlign: pw.TextAlign.center,
-                  style: pw.TextStyle(fontSize: 6),
-                ),
-            ],
             POSPrinter.logo != null
                 ? pw.Center(child: pw.Image(pw.MemoryImage(POSPrinter.logo!), width: 60, height: 60, fit: pw.BoxFit.contain))
                 : pw.SizedBox(),
@@ -609,44 +452,8 @@ Future<Uint8List> generatePOSTicket(
             ),
             pw.SizedBox(height: 10),
 
-            // Electronic invoice data
-            if (hasPrintableFE(feInfo)) ...[
-              pw.Divider(),
-              pw.SizedBox(height: 8),
-              pw.Text(
-                AppLocale.ticketElectronicInvoiceTitle.getString(context),
-                textAlign: pw.TextAlign.center,
-                style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8),
-              ),
-              pw.SizedBox(height: 6),
-              if (_hasHeaderValue(feInfo?['protocolo']))
-                pw.Text(
-                  '${AppLocale.ticketAuthorizationProtocolLabel.getString(context)}: ${feInfo?['protocolo']}',
-                  style: pw.TextStyle(fontSize: 6),
-                ),
-              pw.Text(AppLocale.ticketInvoiceAccessKeyConsultation.getString(context), style: pw.TextStyle(fontSize: 6)),
-              pw.Text('https://dgi-fep.mef.gob.pa/Consultas/FacturasPorCUFE', style: pw.TextStyle(fontSize: 6)),
-              if (electronicInvoiceCUFE(feInfo!).isNotEmpty) ...[
-                pw.Text(AppLocale.ticketUsingCUFE.getString(context), style: pw.TextStyle(fontSize: 6)),
-                pw.Text(electronicInvoiceCUFE(feInfo), style: pw.TextStyle(fontSize: 6)),
-              ],
-              pw.SizedBox(height: 6),
-              pw.Text(AppLocale.ticketScanInvoiceQRCode.getString(context), style: pw.TextStyle(fontSize: 8)),
-              pw.SizedBox(height: 6),
-              pw.Center(
-                child: pw.BarcodeWidget(
-                  data: feInfo['url'] ?? '',
-                  barcode: pw.Barcode.qrCode(errorCorrectLevel: pw.BarcodeQRCorrectionLevel.medium),
-                  width: 120,
-                  height: 120,
-                ),
-              ),
-              pw.SizedBox(height: 10),
-            ],
-
             documentNumberBarcode(docNo, isPOS: true),
 
-            for (final text in pacFooter) pw.Text(text, textAlign: pw.TextAlign.center, style: pw.TextStyle(fontSize: 7)),
             // Footer
             if (hasHeaderValue(POSPrinter.footer1)) pw.Text(POSPrinter.footer1!, textAlign: pw.TextAlign.center),
             if (hasHeaderValue(POSPrinter.footer2)) pw.Text(POSPrinter.footer2!, textAlign: pw.TextAlign.center),
@@ -687,38 +494,4 @@ Map<String, Map<String, double>> _calculateTaxSummary(List<dynamic> records) {
   }
 
   return taxSummary;
-}
-
-List<String> buildPACFooter(BuildContext context) {
-  final missing = <String>[
-    if (FESession.legalName == null) 'FE_LegalName',
-    if (FESession.taxId == null) 'TaxID',
-    if (FESession.resolution == null) 'FE_Resolution',
-    if (FESession.resolutionDate == null) 'FE_ResolutionDate',
-  ];
-  if (missing.isNotEmpty) CurrentLogMessage.add('PAC missing: ${missing.join(', ')}', level: 'WARNING', tag: 'FE');
-  final name = FESession.legalName;
-  final tax = FESession.taxId;
-  final resolution = FESession.resolution;
-  final date = FESession.resolutionDate == null ? null : DateFormat('dd/MM/yyyy').format(FESession.resolutionDate!);
-  if (name == null && tax == null && resolution == null && date == null) return [];
-  String fill(String template) => template
-      .replaceAll('{name}', name ?? '')
-      .replaceAll('{taxId}', tax ?? '')
-      .replaceAll('{resolution}', resolution ?? '')
-      .replaceAll('{date}', date ?? '');
-  String legend({required bool spanish}) {
-    if (name != null && tax != null && resolution != null && date != null) {
-      return fill(spanish ? AppLocale.es[AppLocale.pacValidationLegend] as String : AppLocale.pacValidationLegend.getString(context));
-    }
-    return '${[if (name != null) fill(spanish ? AppLocale.es[AppLocale.pacValidatedBy] as String : AppLocale.pacValidatedBy.getString(context)), if (tax != null) fill(spanish ? AppLocale.es[AppLocale.pacTaxId] as String : AppLocale.pacTaxId.getString(context)), spanish ? AppLocale.es[AppLocale.pacQualifiedProvider] as String : AppLocale.pacQualifiedProvider.getString(context), if (resolution != null) fill(spanish ? AppLocale.es[AppLocale.pacResolutionNumber] as String : AppLocale.pacResolutionNumber.getString(context)), if (date != null) fill(spanish ? AppLocale.es[AppLocale.pacResolutionDate] as String : AppLocale.pacResolutionDate.getString(context))].join(', ')}.';
-  }
-
-  return [legend(spanish: true), if (Localizations.localeOf(context).languageCode == 'en') legend(spanish: false)];
-}
-
-String electronicInvoiceCUFE(Map<String, dynamic> info) {
-  final invoice = info['invoice'] as Map?;
-  final value = _hasHeaderValue(info['cufe']) ? info['cufe'] : invoice?['FE_FiscalInvoiceNumber'];
-  return _hasHeaderValue(value) ? value.toString() : '';
 }

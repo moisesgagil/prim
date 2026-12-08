@@ -905,40 +905,6 @@ Future<Map<String, dynamic>> docComplete({required int cOrderID}) async {
   return {"success": false};
 }
 
-Future<Map<String, dynamic>> syncFEProcess({required int cInvoiceID}) async {
-  try {
-    final Map<String, dynamic> body = {"C_Invoice_ID": cInvoiceID};
-
-    final response = await post(
-      Uri.parse(Processes.syncFE),
-      headers: {
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': Token.auth!,
-      },
-      body: jsonEncode(body),
-    );
-    if (response.statusCode == 200) {
-      final jsonResponse = json.decode(utf8.decode(response.bodyBytes));
-      return {
-        "success": true,
-        "isError": jsonResponse["isError"],
-        "summary": jsonResponse["summary"],
-      };
-    } else {
-      throw Exception(
-        'Error al sincronizar factura electrónica: ${response.statusCode}',
-      );
-    }
-  } catch (e) {
-    CurrentLogMessage.add(
-      'Error al sincronizar factura electrónica:$e',
-      level: 'ERROR',
-      tag: 'syncFE',
-    );
-  }
-  return {"success": false};
-}
-
 Future<List<Map<String, dynamic>>> fetchPaymentMethods() async {
   try {
     final response = await get(

@@ -1,11 +1,8 @@
 import 'package:primware/shared/format_amount.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
-import 'package:primware/theme/colors.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:primware/views/Home/order/my_order_print_generator.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:printing/printing.dart';
 import '../../../API/pos.api.dart';
 import '../../../localization/app_locale.dart';
@@ -14,7 +11,6 @@ import '../../../shared/format_date.dart';
 import '../../../shared/footer.dart';
 import 'package:primware/views/Home/order/my_order_new.dart';
 import 'package:primware/views/Home/order/order_funtions.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import '../../../shared/doc_type_chip.dart';
 import 'order_line_helper.dart';
 
@@ -163,34 +159,6 @@ class OrderDetailPage extends StatelessWidget {
     );
   }
 
-  // confirmación para sincronizar factura electrónica (FE)
-  Future<bool?> _syncFEConfirmation(BuildContext context) {
-    return showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        backgroundColor: Theme.of(context).cardColor,
-        title: Column(
-          children: [
-            Icon(Icons.error_outline, size: 45, color: Colors.red),
-            SizedBox(height: 10),
-            Text(
-              AppLocale.syncFETitle.getString(context),
-              textAlign: TextAlign.center,
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-            ),
-          ],
-        ),
-        content: Text(AppLocale.syncFEBody.getString(context), textAlign: TextAlign.center, style: TextStyle(fontSize: 16)),
-        actionsAlignment: MainAxisAlignment.spaceEvenly,
-        actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(AppLocale.no.getString(context))),
-          ElevatedButton(onPressed: () => Navigator.of(context).pop(true), child: Text(AppLocale.yes.getString(context))),
-        ],
-      ),
-    );
-  }
-
   Widget _buildSubtypePill(BuildContext context, Map<String, dynamic> order) {
     final bool isReturn = _isReturnOrder(order);
     final String? docName = order['doctypetarget']?['name'];
@@ -257,7 +225,6 @@ class OrderDetailPage extends StatelessWidget {
     final lines = (order['C_OrderLine'] as List?) ?? [];
     final taxSummary = _calculateTaxSummary([order]);
     final int? orderId = (order['id'] as int?);
-    final Future<Map<String, dynamic>?> feFuture = orderId != null ? fetchElectronicInvoiceInfo(orderId: orderId) : Future.value(null);
 
     final bool isReturn = _isReturnOrder(order);
 
@@ -708,7 +675,7 @@ class OrderDetailPage extends StatelessWidget {
                       ),
                     ),
 
-                    _buildHeader(order: order, context: context, feFuture: feFuture, hasCreditNote: hasCreditNote, textColor: textColor),
+                    _buildHeader(order: order, context: context, hasCreditNote: hasCreditNote, textColor: textColor),
 
                     _buildDashedDivider(),
 
@@ -912,130 +879,32 @@ class OrderDetailPage extends StatelessWidget {
   Widget _buildHeader({
     required Map<String, dynamic> order,
     required BuildContext context,
-    required Future<Map<String, dynamic>?> feFuture,
     required bool hasCreditNote,
     required Color textColor,
   }) {
-    void syncFE({required int cInvoiceID}) async {
-      final bool? confirmComplete = await _syncFEConfirmation(context);
-      if (confirmComplete == true) {
-        final Map<String, dynamic> syncResult = await syncFEProcess(cInvoiceID: cInvoiceID);
-        if (syncResult['success'] == true && syncResult['isError'] != true) {
-          if (context.mounted) {
-            Fluttertoast.showToast(
-              msg: syncResult['summary'] ?? AppLocale.invoiceSentSuccess.getString(context),
-              backgroundColor: Colors.green,
-              textColor: Colors.white,
-              gravity: ToastGravity.BOTTOM,
-              toastLength: Toast.LENGTH_LONG,
-            );
-            Navigator.pop(context, true);
-          }
-        } else {
-          if (context.mounted) {
-            Fluttertoast.showToast(
-              msg: syncResult['summary'] ?? AppLocale.invoiceSendError.getString(context),
-              backgroundColor: Colors.red,
-              textColor: Colors.white,
-              gravity: ToastGravity.BOTTOM,
-              toastLength: Toast.LENGTH_LONG,
-            );
-          }
-        }
-      }
-    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          order['bpartner']['name'],
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textColor),
+        ),
+        const SizedBox(height: 4),
+        Text(formatIdempiereDateUI(order['Created']?.toString() ?? ''), style: TextStyle(fontSize: 14, color: Colors.grey.shade600)),
 
-    return FutureBuilder<Map<String, dynamic>?>(
-      future: feFuture,
-      builder: (context, snapshot) {
-        final fe = snapshot.data;
-        final bool isMobile = MediaQuery.of(context).size.width < 600;
-
-        final left = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
           children: [
-            Text(
-              order['bpartner']['name'],
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textColor),
-            ),
-            const SizedBox(height: 4),
-            Text(formatIdempiereDateUI(order['Created']?.toString() ?? ''), style: TextStyle(fontSize: 14, color: Colors.grey.shade600)),
-
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                _buildSubtypePill(context, order),
-                _buildDocStatusPill(context, order),
-                if (hasCreditNote) _buildCreditMemoPill(context),
-              ],
-            ),
+            _buildSubtypePill(context, order),
+            _buildDocStatusPill(context, order),
+            if (hasCreditNote) _buildCreditMemoPill(context),
           ],
-        );
-
-        Widget? right;
-        if (fe != null && (fe['url']?.isNotEmpty ?? false)) {
-          final qrUrlData = fe['url']!;
-          right = Column(
-            crossAxisAlignment: isMobile ? CrossAxisAlignment.center : CrossAxisAlignment.end,
-            children: [
-              Text(AppLocale.electronicBill.getString(context), style: TextStyle(fontSize: 10, color: Colors.grey.shade500)),
-              const SizedBox(height: 6),
-              if (fe['responseCode'] != null && fe['responseCode']!.isNotEmpty && fe['responseCode'] != '200') ...[
-                Text(fe['responseMessage']!, style: const TextStyle(fontSize: 10, color: Colors.red)),
-                const SizedBox(height: 6),
-                ElevatedButton(
-                  onPressed: () => syncFE(cInvoiceID: fe['cInvoiceID']),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: ColorTheme.info,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                  ),
-                  child: Text(AppLocale.retryFE.getString(context), style: const TextStyle(fontSize: 10, color: Colors.white)),
-                ),
-              ],
-
-              InkWell(
-                onTap: () {
-                  launchUrl(Uri.parse(qrUrlData));
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border.all(color: Colors.grey.shade300),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: QrImageView(data: qrUrlData, size: 80),
-                ),
-              ),
-            ],
-          );
-        }
-
-        if (isMobile) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              left,
-              if (right != null) ...[const SizedBox(height: 16), Center(child: right)],
-            ],
-          );
-        }
-
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(child: left),
-            if (right != null) const SizedBox(width: 12),
-            if (right != null) right,
-          ],
-        );
-      },
+        ),
+      ],
     );
   }
 
