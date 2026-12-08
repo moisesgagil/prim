@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Instrucciones locales de Claude Code (no se versionan)
+CLAUDE.md
