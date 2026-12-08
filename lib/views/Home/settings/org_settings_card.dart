@@ -11,6 +11,7 @@ import '../../../shared/custom_container.dart';
 import '../../../shared/custom_dropdown.dart';
 import '../../../shared/custom_textfield.dart';
 import '../../../shared/footer.dart';
+import '../../../shared/rut.dart';
 import '../../../shared/toast_message.dart';
 import 'pos_printer_functions.dart';
 import 'settings_funtions.dart';
@@ -45,7 +46,6 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController locationController = TextEditingController();
   final TextEditingController taxIdController = TextEditingController();
-  final TextEditingController dvController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController addressController = TextEditingController();
@@ -78,8 +78,9 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
   int? _printerConfigId;
   bool _printerConfigUnsaved = false;
 
-  bool get _isRucValid => taxIdController.text.trim().isNotEmpty;
-  bool get _canSave => !isLoading && _hasUnsavedChanges && _isRucValid;
+  //? Chile: RUT del emisor completo (AD_OrgInfo.TaxID); el plugin SII exige el formato 12345678-9.
+  bool get _isRutValid => Rut.isValid(taxIdController.text);
+  bool get _canSave => !isLoading && _hasUnsavedChanges && _isRutValid;
 
   @override
   void initState() {
@@ -91,7 +92,7 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
 
   void _addFieldListeners() {
     for (final controller in [
-      nameController, taxIdController, dvController, phoneController, emailController, addressController,
+      nameController, taxIdController, phoneController, emailController, addressController,
       header1Controller, header2Controller, header3Controller, header4Controller,
       footer1Controller, footer2Controller, footer3Controller, footer4Controller,
     ]) {
@@ -150,7 +151,6 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
 
     nameController.text = settings['name']?.toString() ?? '';
     taxIdController.text = settings['taxId']?.toString() ?? '';
-    dvController.text = settings['dv']?.toString() ?? '';
     phoneController.text = settings['phone']?.toString() ?? '';
     emailController.text = settings['email']?.toString() ?? '';
     addressController.text = settings['address1']?.toString() ?? '';
@@ -167,7 +167,6 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
     nameController.dispose();
     locationController.dispose();
     taxIdController.dispose();
-    dvController.dispose();
     phoneController.dispose();
     emailController.dispose();
     addressController.dispose();
@@ -445,10 +444,10 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
   }
 
   Future<void> _saveOrganization() async {
-    if (!_isRucValid) {
+    if (!_isRutValid) {
       ToastMessage.show(
         context: context,
-        message: '${AppLocale.identificationNumber.getString(context)}: ${AppLocale.requiredField.getString(context)}',
+        message: AppLocale.invalidRut.getString(context),
         type: ToastType.warning,
       );
       return;
@@ -475,8 +474,7 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
       adOrgId: _adOrgId,
       cLocationId: _cLocationId,
       name: nameController.text,
-      taxId: taxIdController.text,
-      dv: dvController.text,
+      taxId: Rut.normalize(taxIdController.text)!,
       phone: phoneController.text,
       email: emailController.text,
       countryId: _selectedCountryId,
@@ -508,8 +506,7 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
 
     if (success) {
       POSPrinter.headerName = nameController.text.trim();
-      POSPrinter.headerTaxID = taxIdController.text.trim();
-      POSPrinter.headerDV = dvController.text.trim();
+      POSPrinter.headerTaxID = Rut.normalize(taxIdController.text);
       POSPrinter.headerPhone = phoneController.text.trim();
       POSPrinter.headerEmail = emailController.text.trim();
 
@@ -648,8 +645,9 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
                       TextfieldTheme(
                         controlador: taxIdController,
                         texto: '${AppLocale.identificationNumber.getString(context)} *',
+                        pista: AppLocale.rutHint.getString(context),
                         icono: Icons.badge_outlined,
-                        colorEmpty: taxIdController.text.trim().isEmpty,
+                        colorEmpty: !_isRutValid,
                       ),
                     ];
 
@@ -667,31 +665,11 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
                   },
                 ),
                 const SizedBox(height: 16),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final isWide = constraints.maxWidth >= 520;
-                    final children = [
-                      TextfieldTheme(controlador: dvController, texto: AppLocale.dv.getString(context), icono: Icons.pin_outlined),
-                      TextfieldTheme(
-                        controlador: phoneController,
-                        texto: AppLocale.mobilePhone.getString(context),
-                        icono: Icons.phone_android_outlined,
-                        inputType: TextInputType.phone,
-                      ),
-                    ];
-
-                    if (!isWide) {
-                      return Column(children: [children[0], const SizedBox(height: 16), children[1]]);
-                    }
-
-                    return Row(
-                      children: [
-                        Expanded(child: children[0]),
-                        const SizedBox(width: 16),
-                        Expanded(child: children[1]),
-                      ],
-                    );
-                  },
+                TextfieldTheme(
+                  controlador: phoneController,
+                  texto: AppLocale.mobilePhone.getString(context),
+                  icono: Icons.phone_android_outlined,
+                  inputType: TextInputType.phone,
                 ),
                 const SizedBox(height: 16),
                 TextfieldTheme(

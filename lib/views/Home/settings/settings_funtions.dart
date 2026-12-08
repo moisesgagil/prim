@@ -210,7 +210,6 @@ Future<Map<String, dynamic>?> fetchOrganizationSettings({
       'cLocationId': locationRecord?['id'] ?? locationId,
       'name': orgRecord['Name']?.toString() ?? '',
       'taxId': infoRecord?['TaxID']?.toString() ?? '',
-      'dv': infoRecord?['dv']?.toString() ?? '',
       'phone': infoRecord?['Phone2']?.toString() ?? '',
       'email': infoRecord?['EMail']?.toString() ?? '',
       'countryId': locationRecord?['C_Country_ID']?['id'],
@@ -330,7 +329,6 @@ Future<bool> saveOrganizationSettings({
   required int? cLocationId,
   required String name,
   required String taxId,
-  String? dv,
   String? phone,
   String? email,
   required int? countryId,
@@ -380,7 +378,6 @@ Future<bool> saveOrganizationSettings({
         headers: _writeHeaders(),
         body: jsonEncode({
           'TaxID': taxId.trim(),
-          if (dv != null && dv.trim().isNotEmpty) 'dv': dv.trim(),
           if (phone != null && phone.trim().isNotEmpty) 'Phone2': phone.trim(),
           if (email != null && email.trim().isNotEmpty) 'EMail': email.trim(),
         }),

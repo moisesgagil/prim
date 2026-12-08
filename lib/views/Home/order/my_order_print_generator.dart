@@ -76,7 +76,6 @@ Future<Uint8List> _generateGiftInvoice(Map<String, dynamic> order, {required Gif
     if (_hasHeaderValue(POSPrinter.headerName)) pw.Text(POSPrinter.headerName!, textAlign: pw.TextAlign.center),
     if (_hasHeaderValue(POSPrinter.headerAddress)) pw.Text(POSPrinter.headerAddress!, textAlign: pw.TextAlign.center),
     if (_hasHeaderValue(POSPrinter.headerTaxID)) pw.Text('RUC: ${POSPrinter.headerTaxID}', textAlign: pw.TextAlign.center),
-    if (_hasHeaderValue(POSPrinter.headerDV)) pw.Text('DV: ${POSPrinter.headerDV}', textAlign: pw.TextAlign.center),
     if (_hasHeaderValue(POSPrinter.headerPhone)) pw.Text('${labels.phone}: ${POSPrinter.headerPhone}', textAlign: pw.TextAlign.center),
     if (_hasHeaderValue(POSPrinter.headerEmail)) pw.Text(POSPrinter.headerEmail!, textAlign: pw.TextAlign.center),
     if (_hasHeaderValue(POSPrinter.header1)) pw.Text(POSPrinter.header1!, textAlign: pw.TextAlign.center),
@@ -220,7 +219,6 @@ Future<Uint8List> generateOrderTicket(
                   if (hasHeaderValue(POSPrinter.headerName)) pw.Text(POSPrinter.headerName!, textAlign: pw.TextAlign.center),
                   if (hasHeaderValue(POSPrinter.headerAddress)) pw.Text(POSPrinter.headerAddress!, textAlign: pw.TextAlign.center),
                   if (hasHeaderValue(POSPrinter.headerTaxID)) pw.Text('RUC: ${POSPrinter.headerTaxID}', textAlign: pw.TextAlign.center),
-                  if (hasHeaderValue(POSPrinter.headerDV)) pw.Text('DV: ${POSPrinter.headerDV}', textAlign: pw.TextAlign.center),
                   if (hasHeaderValue(POSPrinter.headerPhone))
                     pw.Text(
                       '${AppLocale.ticketPhoneShortLabel.getString(context)}: ${POSPrinter.headerPhone}',
@@ -484,7 +482,6 @@ Future<Uint8List> generatePOSTicket(
             if (hasHeaderValue(POSPrinter.headerName)) pw.Text(POSPrinter.headerName!, textAlign: pw.TextAlign.center),
             if (hasHeaderValue(POSPrinter.headerAddress)) pw.Text(POSPrinter.headerAddress!, textAlign: pw.TextAlign.center),
             if (hasHeaderValue(POSPrinter.headerTaxID)) pw.Text('RUC: ${POSPrinter.headerTaxID}', textAlign: pw.TextAlign.center),
-            if (hasHeaderValue(POSPrinter.headerDV)) pw.Text('DV: ${POSPrinter.headerDV}', textAlign: pw.TextAlign.center),
             if (hasHeaderValue(POSPrinter.headerPhone))
               pw.Text('${AppLocale.ticketPhoneShortLabel.getString(context)}: ${POSPrinter.headerPhone}', textAlign: pw.TextAlign.center),
             if (hasHeaderValue(POSPrinter.headerEmail)) pw.Text(POSPrinter.headerEmail!, textAlign: pw.TextAlign.center),

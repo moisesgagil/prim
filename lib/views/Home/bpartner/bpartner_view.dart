@@ -158,9 +158,6 @@ class _BPartnerListPageState extends State<BPartnerListPage> {
                           style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.secondary),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      if (record['dv'] != null)
-                        Text('DV: ${record['dv']}', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey)),
                     ],
                   ),
                   if (record['LCO_TaxIdTypeName'] != null)

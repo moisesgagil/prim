@@ -409,7 +409,6 @@ class _DebugPageState extends State<DebugPage> {
                             _buildInfoRow(AppLocale.printerName.getString(context), _value(POSPrinter.headerName)),
                             _buildInfoRow(AppLocale.printerAddress.getString(context), _value(POSPrinter.headerAddress)),
                             _buildInfoRow(AppLocale.printerTaxId.getString(context), _value(POSPrinter.headerTaxID)),
-                            _buildInfoRow(AppLocale.printerDv.getString(context), _value(POSPrinter.headerDV)),
                             _buildInfoRow(AppLocale.printerPhone.getString(context), _value(POSPrinter.headerPhone)),
                             _buildInfoRow(AppLocale.printerEmail.getString(context), _value(POSPrinter.headerEmail)),
                           ],

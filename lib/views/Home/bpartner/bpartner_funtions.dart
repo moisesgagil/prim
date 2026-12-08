@@ -6,7 +6,8 @@ import '../../../API/token.api.dart';
 import '../../Auth/auth_funtions.dart';
 import 'bpartner_repository.dart';
 
-Future<Map<String, dynamic>> postBPartner({required String name, required String location, String? email, required int cTaxTypeID, required int cBPartnerGroupID, String? taxID, String? dv, required String customerType, required BuildContext context}) async {
+/// [taxID] es el RUT completo normalizado (`12345678-5`), ver `Rut.normalize`.
+Future<Map<String, dynamic>> postBPartner({required String name, required String location, String? email, required int cTaxTypeID, required int cBPartnerGroupID, String? taxID, required BuildContext context}) async {
   try {
     await usuarioAuth(context: context);
 
@@ -34,11 +35,9 @@ Future<Map<String, dynamic>> postBPartner({required String name, required String
     final Map<String, dynamic> partnerData = {
       "Name": name,
       if (taxID != null && taxID.isNotEmpty) "TaxID": taxID,
-      if (dv != null && dv.isNotEmpty) "dv": dv,
       "IsCustomer": true,
       "LCO_TaxIdType_ID": cTaxTypeID,
       "C_BP_Group_ID": cBPartnerGroupID,
-      "TipoClienteFE": customerType,
       "AD_User": [
         {"Name": name, if (email != null && email.isNotEmpty) "EMail": email, "IsBillTo": true},
       ],
@@ -68,7 +67,6 @@ Future<Map<String, dynamic>> postBPartner({required String name, required String
           'id': createdId,
           'name': createdPartner['Name'] ?? name,
           'TaxID': createdPartner['TaxID'] ?? taxID,
-          'dv': createdPartner['dv'] ?? dv,
           'email': email,
           'location': location,
           'locationName': location,
@@ -152,7 +150,8 @@ Future<List<Map<String, dynamic>>?> getCBPGroup(BuildContext context) async {
   return null;
 }
 
-Future<Map<String, dynamic>> putBPartner({required int id, required String name, required String location, String? taxID, String? dv, required int cBPartnerGroupID, String? email, required int cTaxTypeID, required String customerType, required BuildContext context, required int? userID, required int? locationID}) async {
+/// [taxID] es el RUT completo normalizado (`12345678-5`), ver `Rut.normalize`.
+Future<Map<String, dynamic>> putBPartner({required int id, required String name, required String location, String? taxID, required int cBPartnerGroupID, String? email, required int cTaxTypeID, required BuildContext context, required int? userID, required int? locationID}) async {
   try {
     await usuarioAuth(context: context);
 
@@ -182,10 +181,8 @@ Future<Map<String, dynamic>> putBPartner({required int id, required String name,
     final Map<String, dynamic> bpartnerData = {
       "Name": name,
       if (taxID != null && taxID.isNotEmpty) "TaxID": taxID,
-      if (dv != null && dv.isNotEmpty) "dv": dv,
       "C_BP_Group_ID": {"id": cBPartnerGroupID},
       "LCO_TaxIdType_ID": {"id": cTaxTypeID},
-      "TipoClienteFE": customerType,
     };
     final responseBPartner = await put(Uri.parse("${EndPoints.cBPartner}/$id"), headers: {'Content-Type': 'application/json; charset=UTF-8', 'Authorization': Token.auth!}, body: jsonEncode(bpartnerData));
     if (responseBPartner.statusCode != 200) {
@@ -235,13 +232,11 @@ Future<Map<String, dynamic>> putBPartner({required int id, required String name,
         'Name': name,
         'name': name,
         'TaxID': taxID,
-        'dv': dv,
         'email': email,
         'location': location,
         'locationName': location,
         'C_BP_Group_ID': cBPartnerGroupID,
         'LCO_TaxIdType_ID': cTaxTypeID,
-        'TipoClienteFE': customerType,
         'hasLocation': locationID != null,
       };
       await BPartnerRepository.instance.upsert(cachedPartner);

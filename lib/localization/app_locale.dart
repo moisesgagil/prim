@@ -141,9 +141,10 @@ class AppLocale {
   static const String nameReq = 'nameReq';
   static const String personTypeReq = 'personTypeReq';
   static const String groupReq = 'groupReq';
-  static const String customerType = 'customerType';
   static const String taxId = 'taxId';
-  static const String dv = 'dv';
+  static const String rutReq = 'rutReq';
+  static const String rutHint = 'rutHint';
+  static const String invalidRut = 'invalidRut';
   static const String email = 'email';
   static const String addressReq = 'addressReq';
   static const String createCustomer = 'createCustomer';
@@ -397,7 +398,6 @@ class AppLocale {
   static const String printerName = 'printerName';
   static const String printerAddress = 'printerAddress';
   static const String printerTaxId = 'printerTaxId';
-  static const String printerDv = 'printerDv';
   static const String printerPhone = 'printerPhone';
   static const String printerEmail = 'printerEmail';
   static const String noOrdersRegistered = 'noOrdersRegistered';
@@ -666,7 +666,7 @@ class AppLocale {
     done: 'Done',
     orgName: 'Name',
     myProfile: 'My Profile',
-    identificationNumber: 'RUC',
+    identificationNumber: 'RUT',
     mobilePhone: 'Phone',
     logoTakePhoto: 'Take photo',
     logoSelectImage: 'Select image',
@@ -743,7 +743,6 @@ class AppLocale {
     printerName: 'Header name',
     printerAddress: 'Header address',
     printerTaxId: 'Header Tax ID',
-    printerDv: 'Header DV',
     printerPhone: 'Header phone',
     printerEmail: 'Header email',
     selectValidCustomerForProducts: 'Please select a valid customer to add products to the order.',
@@ -976,8 +975,9 @@ class AppLocale {
     noData: 'No data available',
     taxCategory: 'Tax Category',
     productCategory: 'Product Category',
-    dv: 'DV',
-    customerType: 'Customer Type',
+    rutReq: 'RUT *',
+    rutHint: '12345678-5',
+    invalidRut: 'Invalid RUT. Use the format 12345678-5',
     security: 'Security',
     weak: 'Weak',
     medium: 'Medium',
@@ -1174,7 +1174,7 @@ class AppLocale {
     adjustLogo: 'Ajustar Logo',
     done: 'Listo',
     orgName: 'Nombre',
-    identificationNumber: 'RUC',
+    identificationNumber: 'RUT',
     mobilePhone: 'Teléfono',
     logoTakePhoto: 'Tomar foto',
     logoSelectImage: 'Seleccionar imagen',
@@ -1252,8 +1252,7 @@ class AppLocale {
     identifier: 'ID',
     printerName: 'Nombre del encabezado',
     printerAddress: 'Dirección del encabezado',
-    printerTaxId: 'RUC del encabezado',
-    printerDv: 'DV del encabezado',
+    printerTaxId: 'RUT del encabezado',
     printerPhone: 'Teléfono del encabezado',
     printerEmail: 'Correo del encabezado',
     selectValidCustomerForProducts: 'Seleccione un cliente válido para poder agregar productos a la orden.',
@@ -1485,8 +1484,9 @@ class AppLocale {
     dec: 'Dic',
     taxCategory: 'Categoría de impuesto',
     productCategory: 'Categoría de producto',
-    dv: 'DV',
-    customerType: 'Tipo de Persona',
+    rutReq: 'RUT *',
+    rutHint: '12345678-5',
+    invalidRut: 'RUT inválido. Use el formato 12345678-5',
     security: 'Seguridad',
     weak: 'Débil',
     medium: 'Medio',

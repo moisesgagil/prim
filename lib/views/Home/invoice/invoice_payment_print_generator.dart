@@ -23,7 +23,6 @@ List<pw.Widget> _header(InvoicePaymentReceipt receipt, {required bool compact}) 
     ),
   if ((POSPrinter.headerAddress ?? '').trim().isNotEmpty) pw.Text(POSPrinter.headerAddress!, textAlign: pw.TextAlign.center),
   if ((POSPrinter.headerTaxID ?? '').trim().isNotEmpty) pw.Text('RUC: ${POSPrinter.headerTaxID}', textAlign: pw.TextAlign.center),
-  if ((POSPrinter.headerDV ?? '').trim().isNotEmpty) pw.Text('DV: ${POSPrinter.headerDV}', textAlign: pw.TextAlign.center),
   if ((POSPrinter.headerPhone ?? '').trim().isNotEmpty) pw.Text('Tel: ${POSPrinter.headerPhone}', textAlign: pw.TextAlign.center),
   pw.SizedBox(height: 10),
   pw.Text(
@@ -92,7 +91,6 @@ Future<Uint8List> generateInvoicePaymentPOSTicket(InvoicePaymentReceipt receipt)
     POSPrinter.headerName,
     POSPrinter.headerAddress,
     POSPrinter.headerTaxID,
-    POSPrinter.headerDV,
     POSPrinter.headerPhone,
     POSPrinter.headerEmail,
   ].where((value) => (value ?? '').trim().isNotEmpty).length;

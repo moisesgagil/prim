@@ -95,7 +95,6 @@ Future<Uint8List> generateCloseCashCartaTicket(Map<String, dynamic> data) async 
                       if (hasHeaderValue(POSPrinter.headerName)) pw.Text(POSPrinter.headerName!, style: titleStyle),
                       if (hasHeaderValue(POSPrinter.headerAddress)) pw.Text(POSPrinter.headerAddress!, textAlign: pw.TextAlign.right),
                       if (hasHeaderValue(POSPrinter.headerTaxID)) pw.Text('RUC: ${POSPrinter.headerTaxID}'),
-                      if (hasHeaderValue(POSPrinter.headerDV)) pw.Text('DV: ${POSPrinter.headerDV}'),
                       if (hasHeaderValue(POSPrinter.headerPhone)) pw.Text('Tel: ${POSPrinter.headerPhone}'),
                       if (hasHeaderValue(POSPrinter.headerEmail)) pw.Text(POSPrinter.headerEmail!),
                       if (hasHeaderValue(POSPrinter.header1)) pw.Text(POSPrinter.header1!),
