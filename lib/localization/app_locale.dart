@@ -22,18 +22,26 @@ class AppLocale {
   static const String ticketTaxLabel = 'ticketTaxLabel';
   static const String ticketSubtotalLabel = 'ticketSubtotalLabel';
   static const String ticketTotalLabel = 'ticketTotalLabel';
+  static const String ticketRutLabel = 'ticketRutLabel';
+  static const String ticketGiroLabel = 'ticketGiroLabel';
+  static const String ticketNetLabel = 'ticketNetLabel';
+  static const String ticketVatLabel = 'ticketVatLabel';
+  static const String ticketExemptLabel = 'ticketExemptLabel';
+  static const String ticketListPriceDiscount = 'ticketListPriceDiscount';
+  static const String boletaTitle = 'boletaTitle';
+  static const String boletaExemptTitle = 'boletaExemptTitle';
+  static const String boletaProvisionalTitle = 'boletaProvisionalTitle';
+  static const String boletaProvisionalNotice = 'boletaProvisionalNotice';
   static const String ticketNetTotalLabel = 'ticketNetTotalLabel';
   static const String ticketGrandTotalLabel = 'ticketGrandTotalLabel';
   static const String ticketReceiptNumberLabel = 'ticketReceiptNumberLabel';
   static const String ticketServedByLabel = 'ticketServedByLabel';
-  static const String ticketIdentificationLabel = 'ticketIdentificationLabel';
   static const String ticketItemLabel = 'ticketItemLabel';
   static const String ticketPriceTimesQuantityLabel = 'ticketPriceTimesQuantityLabel';
   static const String ticketDiscountLabel = 'ticketDiscountLabel';
   static const String ticketItemCountLabel = 'ticketItemCountLabel';
   static const String ticketPaymentMethodsLabel = 'ticketPaymentMethodsLabel';
   static const String ticketOtherPaymentMethod = 'ticketOtherPaymentMethod';
-  static const String ticketNetBeforeITBMSLabel = 'ticketNetBeforeITBMSLabel';
   static const String ticketPhoneShortLabel = 'ticketPhoneShortLabel';
   static const String ticketCashCustomerLabel = 'ticketCashCustomerLabel';
   static const String ticketProtocolShortLabel = 'ticketProtocolShortLabel';
@@ -511,18 +519,26 @@ class AppLocale {
     ticketTaxLabel: 'Tax',
     ticketSubtotalLabel: 'Subtotal',
     ticketTotalLabel: 'Total',
+    ticketRutLabel: 'RUT',
+    ticketGiroLabel: 'Business activity',
+    ticketNetLabel: 'Net',
+    ticketVatLabel: 'VAT {rate}%',
+    ticketExemptLabel: 'Exempt',
+    ticketListPriceDiscount: 'List {price}, disc. {discount}%',
+    boletaTitle: 'ELECTRONIC RECEIPT No. {folio}',
+    boletaExemptTitle: 'EXEMPT ELECTRONIC RECEIPT No. {folio}',
+    boletaProvisionalTitle: 'Provisional receipt - electronic receipt being stamped',
+    boletaProvisionalNotice: 'Not valid as an electronic receipt',
     ticketNetTotalLabel: 'Net total',
     ticketGrandTotalLabel: 'Grand total',
     ticketReceiptNumberLabel: 'Receipt',
     ticketServedByLabel: 'Served by',
-    ticketIdentificationLabel: 'Identification',
     ticketItemLabel: 'Item',
     ticketPriceTimesQuantityLabel: 'Price x Qty',
     ticketDiscountLabel: 'Discount',
     ticketItemCountLabel: 'Item count',
     ticketPaymentMethodsLabel: 'Payment methods:',
     ticketOtherPaymentMethod: 'Other',
-    ticketNetBeforeITBMSLabel: 'Net before ITBMS',
     ticketPhoneShortLabel: 'Phone',
     ticketCashCustomerLabel: 'CASH CUSTOMER',
     ticketProtocolShortLabel: 'Protocol',
@@ -1001,18 +1017,26 @@ class AppLocale {
     ticketTaxLabel: 'Imp',
     ticketSubtotalLabel: 'Subtotal',
     ticketTotalLabel: 'Total',
+    ticketRutLabel: 'RUT',
+    ticketGiroLabel: 'Giro',
+    ticketNetLabel: 'Neto',
+    ticketVatLabel: 'IVA {rate}%',
+    ticketExemptLabel: 'Exento',
+    ticketListPriceDiscount: 'Lista {price}, desc. {discount}%',
+    boletaTitle: 'BOLETA ELECTRÓNICA N° {folio}',
+    boletaExemptTitle: 'BOLETA NO AFECTA O EXENTA ELECTRÓNICA N° {folio}',
+    boletaProvisionalTitle: 'Comprobante provisorio - boleta en proceso de timbraje',
+    boletaProvisionalNotice: 'Documento no válido como boleta',
     ticketNetTotalLabel: 'Total Bruto',
     ticketGrandTotalLabel: 'Grand Total',
     ticketReceiptNumberLabel: 'Recibo',
     ticketServedByLabel: 'Atendido por',
-    ticketIdentificationLabel: 'Cédula',
     ticketItemLabel: 'Ítem',
     ticketPriceTimesQuantityLabel: 'Precio x Cant',
     ticketDiscountLabel: 'Desc',
     ticketItemCountLabel: 'Cant. Items',
     ticketPaymentMethodsLabel: 'Formas de Pago:',
     ticketOtherPaymentMethod: 'Otro',
-    ticketNetBeforeITBMSLabel: 'Neto sin ITBMS',
     ticketPhoneShortLabel: 'Tel',
     ticketCashCustomerLabel: 'CONTADO',
     ticketProtocolShortLabel: 'Prot',

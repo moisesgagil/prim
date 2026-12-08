@@ -91,6 +91,7 @@ class SiiCapabilities {
       case SiiCapability.configuration:
         final columns = [
           SiiColumns.configGiro,
+          ...SiiColumns.configActecos,
           SiiColumns.configResolutionNumber,
           SiiColumns.configResolutionDate,
         ].join(',');

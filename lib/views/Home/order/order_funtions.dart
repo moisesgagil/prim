@@ -351,6 +351,18 @@ Future<Map<String, dynamic>> postInvoice({
   }
 }
 
+/// Impuestos de un documento con la tasa del impuesto. El ticket toma Neto e IVA de aquí
+/// (`TaxBaseAmt`/`TaxAmt`) y nunca los recalcula sobre precios que ya incluyen IVA.
+const String _taxRowsQuery =
+    '\$select=C_Tax_ID,TaxBaseAmt,TaxAmt,IsTaxIncluded;\$expand=C_Tax_ID(\$select=Name,Rate,IsTaxExempt)';
+
+/// `$expand` común de las consultas de órdenes (detalle e historial).
+const String _orderExpand =
+    'C_OrderLine(\$orderby=Created;\$expand=C_Tax_ID,M_Product_ID,C_Charge_ID),Bill_Location_ID,C_BPartner_ID,'
+    'Bill_User_ID,C_POSPayment,C_DocTypeTarget_ID,Ref_Order_ID,'
+    'C_OrderTax($_taxRowsQuery),'
+    'C_Invoice(\$select=C_Invoice_ID,RelatedInvoice_ID,DocStatus,C_DocType_ID;\$expand=C_InvoiceTax($_taxRowsQuery))';
+
 Future<Map<String, dynamic>?> fetchOrderById({
   required int orderId,
   required BuildContext context,
@@ -358,7 +370,7 @@ Future<Map<String, dynamic>?> fetchOrderById({
   try {
     final response = await get(
       Uri.parse(
-        '${EndPoints.cOrder}?\$filter=C_Order_ID eq $orderId&\$expand=C_OrderLine(\$orderby=Created;\$expand=C_Tax_ID,M_Product_ID,C_Charge_ID),Bill_Location_ID,C_BPartner_ID,Bill_User_ID,C_POSPayment,C_DocTypeTarget_ID,Ref_Order_ID,C_Invoice(\$select=C_Invoice_ID,RelatedInvoice_ID,DocStatus,C_DocType_ID)',
+        '${EndPoints.cOrder}?\$filter=C_Order_ID eq $orderId&\$expand=$_orderExpand',
       ),
       headers: {
         'Content-Type': 'application/json; charset=UTF-8',
@@ -405,6 +417,7 @@ Future<Map<String, dynamic>?> fetchOrderById({
         },
         'C_OrderLine': record['C_OrderLine'] ?? [],
         'C_Invoice': record['C_Invoice'] ?? [],
+        'C_OrderTax': record['C_OrderTax'] ?? [],
         'payments': record['C_POSPayment'] ?? [],
       };
       try {
@@ -729,7 +742,7 @@ Future<PagedResult<Map<String, dynamic>>> fetchOrdersPage({
       Uri.parse(
         '${EndPoints.cOrder}?\$top=$top&\$skip=$skip&\$filter=${filters.join(' and ')}'
         '&\$orderby=Created desc'
-        '&\$expand=C_OrderLine(\$orderby=Created;\$expand=C_Tax_ID,M_Product_ID,C_Charge_ID),Bill_Location_ID,C_BPartner_ID,Bill_User_ID,C_POSPayment,C_DocTypeTarget_ID,Ref_Order_ID,C_Invoice(\$select=C_Invoice_ID,RelatedInvoice_ID,DocStatus,C_DocType_ID)',
+        '&\$expand=$_orderExpand',
       ),
       headers: {
         'Content-Type': 'application/json; charset=UTF-8',
@@ -789,6 +802,7 @@ Future<PagedResult<Map<String, dynamic>>> fetchOrdersPage({
       },
       'C_OrderLine': record['C_OrderLine'] ?? [],
       'C_Invoice': record['C_Invoice'] ?? [],
+      'C_OrderTax': record['C_OrderTax'] ?? [],
       'payments': record['C_POSPayment'] ?? [],
       'DocStatus': record['DocStatus']['id'],
     };

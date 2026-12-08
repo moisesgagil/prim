@@ -1,6 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
-import 'package:primware/API/sii/sii_capabilities.dart';
+import 'package:primware/API/sii/sii_session.dart';
 import 'package:flutter/material.dart';
 import 'package:primware/views/Home/order/my_order_new.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -208,7 +208,7 @@ class _ConfigPageState extends State<ConfigPage> {
     if (selectedClientId != null && selectedRoleId != null && selectedOrganizationId != null) {
       Token.client = selectedClientId!;
       Token.rol = selectedRoleId;
-      SiiCapabilities.reset();
+      SiiSession.reset();
       Token.organitation = selectedOrganizationId!;
 
       setState(() {

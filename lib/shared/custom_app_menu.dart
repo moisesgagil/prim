@@ -1,5 +1,5 @@
 // ignore_for_file: deprecated_member_use
-import 'package:primware/API/sii/sii_capabilities.dart';
+import 'package:primware/API/sii/sii_session.dart';
 import 'dart:async';
 import 'package:primware/views/Auth/config_view.dart';
 import 'package:primware/views/Auth/auth_funtions.dart';
@@ -213,7 +213,7 @@ class _MenuDrawerState extends State<MenuDrawer> {
     claveController.clear();
 
     // Limpiar tokens
-    SiiCapabilities.reset();
+    SiiSession.reset();
     Token.auth = null;
     Token.preAuth = null;
     Token.superAuth = null;

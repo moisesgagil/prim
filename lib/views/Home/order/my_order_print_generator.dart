@@ -1,4 +1,3 @@
-import 'package:primware/shared/format_amount.dart';
 import 'package:primware/localization/app_locale.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +9,12 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:intl/intl.dart';
 import '../../../API/pos.api.dart';
 import 'order_line_helper.dart';
+import '../../../API/sii/sii_document.dart';
+import '../../../API/sii/sii_session.dart';
+import '../../../API/token.api.dart';
+import '../../../shared/clp.dart';
+import '../../../shared/rut.dart';
+import 'boleta_ticket.dart';
 
 bool _hasHeaderValue(dynamic value) {
   final text = value?.toString().trim() ?? '';
@@ -273,87 +278,108 @@ Future<Uint8List> generateOrderTicket(Map<String, dynamic> order, {required Buil
   return pdf.save();
 }
 
-Future<Uint8List> generatePOSTicket(Map<String, dynamic> order, {required BuildContext context}) async {
-  final pdf = pw.Document();
-  final pageFormat = PdfPageFormat.roll80;
+/// Ticket POS chileno (rollo de 75 mm): boleta si el SII ya entregó folio y timbre ([sii]);
+/// si no, comprobante provisorio.
+///
+/// El emisor es la organización del pedido ([SiiSession.emitterFor]); se puede pasar [emitter]
+/// para no consultarlo. Los montos salen de [BoletaTicket] (ver sus reglas).
+Future<Uint8List> generatePOSTicket(
+  Map<String, dynamic> order, {
+  required BuildContext context,
+  SiiEmitter? emitter,
+  SiiDocument? sii,
+}) async {
+  // Textos de la interfaz resueltos antes de cualquier await (no se usa context después).
+  final texts = Localizations.localeOf(context).languageCode == 'en' ? AppLocale.en : AppLocale.es;
+  String t(String key) => (texts[key] ?? AppLocale.es[key]) as String;
+  // Textos fiscales: siempre en español.
+  String fiscal(String key) => AppLocale.es[key] as String;
 
-  // Helpers
+  final orgId = order['AD_Org_ID'] is Map ? order['AD_Org_ID']['id'] as int? : order['AD_Org_ID'] as int?;
+  final ticket = BoletaTicket.fromOrder(order, emitter: emitter ?? await SiiSession.emitterFor(orgId), sii: sii);
+
+  if (ticket.emitter == null) {
+    CurrentLogMessage.add(
+      'Ticket ${ticket.documentNo}: no se pudieron leer los datos del emisor (org $orgId); se usan los del encabezado de la sesión.',
+      level: 'WARNING',
+      tag: 'ticket',
+    );
+  }
+  if (!ticket.hasTaxBreakdown) {
+    CurrentLogMessage.add(
+      'Ticket ${ticket.documentNo}: la orden no trae C_InvoiceTax ni C_OrderTax; se imprime solo el total.',
+      level: 'WARNING',
+      tag: 'ticket',
+    );
+  }
+
   String str(dynamic v) => v?.toString() ?? '';
-  bool hasHeaderValue(dynamic value) => _hasHeaderValue(value);
-  String money(num? v) => 'B/.${formatAmount(v)}';
-
-  String docTypename = order['doctypetarget']?['name'] ?? '';
-
-  // Order fields (safe access)
-  final docNo = str(order['DocumentNo']);
   final date = formatIdempiereDateUI(str(order['DateOrdered']));
   final servedBy = str(order['SalesRep_ID']?['name'] ?? '');
-  final taxID = str(order['bpartner']?['taxID'] ?? '');
-  final phone = str(order['bpartner']?['phone'] ?? '');
-  final customerName = str(order['bpartner']?['name'] ?? AppLocale.ticketCashCustomerLabel.getString(context));
-  final customeLocation = str(order['bpartner']?['location'] ?? '');
-
-  // Lines & taxes
-  final List lines = (order['C_OrderLine'] as List?) ?? const [];
   final payments = (order['payments'] as List?) ?? const [];
-  final taxSummary = _calculateTaxSummary([order]);
 
-  final double taxTotal = taxSummary.values.map((e) => e['tax'] as double).fold(0.0, (a, b) => a + b);
-  final double grandTotal = (order['GrandTotal'] as num?)?.toDouble() ?? 0.0;
-
-  // Taxes summary (net + taxes)
-  final netSum = taxSummary.values.map((e) => e['net'] as double).fold(0.0, (a, b) => a + b);
+  // Encabezado: datos del emisor si se pudieron leer; si no, los del login (sin razón social,
+  // porque POSPrinter.headerName es el nombre del tenant).
+  final emitterData = ticket.emitter;
+  final headerRut = emitterData != null ? emitterData.formattedRut : Rut.format(POSPrinter.headerTaxID) ?? POSPrinter.headerTaxID;
+  final headerAddress = emitterData != null ? emitterData.fullAddress : POSPrinter.headerAddress;
+  final headerPhone = emitterData != null ? emitterData.phone : POSPrinter.headerPhone;
+  final headerEmail = emitterData != null ? emitterData.email : POSPrinter.headerEmail;
 
   final baseTextStyle = pw.TextStyle(fontSize: 8);
   final smallTextStyle = pw.TextStyle(fontSize: 6);
-
+  final boldStyle = pw.TextStyle(fontWeight: pw.FontWeight.bold);
   final theme = pw.ThemeData.withFont(base: pw.Font.helvetica(), bold: pw.Font.helveticaBold()).copyWith(defaultTextStyle: baseTextStyle);
 
-  // Render PDF
+  pw.Widget centered(String text, {pw.TextStyle? style}) => pw.Text(text, textAlign: pw.TextAlign.center, style: style);
+  pw.Widget amountRow(String label, num amount, {pw.TextStyle? style}) => pw.Row(
+    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+    children: [pw.Text(label, style: style), pw.Text(formatClp(amount), style: style)],
+  );
+
+  final pdf = pw.Document();
   pdf.addPage(
     pw.Page(
-      pageFormat: pageFormat.copyWith(marginTop: 8, marginBottom: 8, width: 75 * PdfPageFormat.mm),
+      pageFormat: PdfPageFormat.roll80.copyWith(marginTop: 8, marginBottom: 8, width: 75 * PdfPageFormat.mm),
       theme: theme,
       build: (pdfContext) {
         return pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
           children: [
-            POSPrinter.logo != null
-                ? pw.Center(child: pw.Image(pw.MemoryImage(POSPrinter.logo!), width: 60, height: 60, fit: pw.BoxFit.contain))
-                : pw.SizedBox(),
+            if (POSPrinter.logo != null)
+              pw.Center(child: pw.Image(pw.MemoryImage(POSPrinter.logo!), width: 60, height: 60, fit: pw.BoxFit.contain)),
             pw.SizedBox(height: 4),
-            if (hasHeaderValue(POSPrinter.headerName)) pw.Text(POSPrinter.headerName!, textAlign: pw.TextAlign.center),
-            if (hasHeaderValue(POSPrinter.headerAddress)) pw.Text(POSPrinter.headerAddress!, textAlign: pw.TextAlign.center),
-            if (hasHeaderValue(POSPrinter.headerTaxID)) pw.Text('RUC: ${POSPrinter.headerTaxID}', textAlign: pw.TextAlign.center),
-            if (hasHeaderValue(POSPrinter.headerPhone))
-              pw.Text('${AppLocale.ticketPhoneShortLabel.getString(context)}: ${POSPrinter.headerPhone}', textAlign: pw.TextAlign.center),
-            if (hasHeaderValue(POSPrinter.headerEmail)) pw.Text(POSPrinter.headerEmail!, textAlign: pw.TextAlign.center),
 
-            if (hasHeaderValue(POSPrinter.header1)) pw.Text(POSPrinter.header1!, textAlign: pw.TextAlign.center),
-            if (hasHeaderValue(POSPrinter.header2)) pw.Text(POSPrinter.header2!, textAlign: pw.TextAlign.center),
-            if (hasHeaderValue(POSPrinter.header3)) pw.Text(POSPrinter.header3!, textAlign: pw.TextAlign.center),
-            if (hasHeaderValue(POSPrinter.header4)) pw.Text(POSPrinter.header4!, textAlign: pw.TextAlign.center),
-            pw.SizedBox(height: 12),
-            pw.Text(
-              docTypename,
-              textAlign: pw.TextAlign.center,
-              style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-            ),
+            // Emisor
+            if (_hasHeaderValue(emitterData?.legalName)) centered(emitterData!.legalName!, style: boldStyle),
+            if (_hasHeaderValue(headerRut)) centered('${fiscal(AppLocale.ticketRutLabel)}: $headerRut'),
+            if (_hasHeaderValue(emitterData?.giro)) centered('${fiscal(AppLocale.ticketGiroLabel)}: ${emitterData!.giro}'),
+            if (_hasHeaderValue(headerAddress)) centered(headerAddress!),
+            if (_hasHeaderValue(headerPhone)) centered('${t(AppLocale.ticketPhoneShortLabel)}: $headerPhone'),
+            if (_hasHeaderValue(headerEmail)) centered(headerEmail!),
+            if (_hasHeaderValue(POSPrinter.header1)) centered(POSPrinter.header1!),
+            if (_hasHeaderValue(POSPrinter.header2)) centered(POSPrinter.header2!),
+            if (_hasHeaderValue(POSPrinter.header3)) centered(POSPrinter.header3!),
+            if (_hasHeaderValue(POSPrinter.header4)) centered(POSPrinter.header4!),
+            pw.SizedBox(height: 10),
 
-            pw.SizedBox(height: 18),
-
-            // Detalles (alineados a la izquierda)
-            pw.Text('${AppLocale.ticketReceiptNumberLabel.getString(context)}: $docNo'),
-            pw.Text('${AppLocale.ticketDateLabel.getString(context)}: $date'),
-            if (servedBy.isNotEmpty) pw.Text('${AppLocale.ticketServedByLabel.getString(context)}: $servedBy'),
-            pw.Text('${AppLocale.ticketIdentificationLabel.getString(context)}: $taxID'),
-            pw.Text('${AppLocale.ticketCustomerLabel.getString(context)}: $customerName'),
-            pw.Text('${AppLocale.ticketAddressLabel.getString(context)}: $customeLocation'),
-            if (phone.isNotEmpty) pw.Text('${AppLocale.ticketPhoneLabel.getString(context)}: $phone'),
+            // Tipo de documento
+            centered(ticket.title, style: boldStyle),
+            if (ticket.isProvisional) centered(fiscal(AppLocale.boletaProvisionalNotice), style: smallTextStyle),
             pw.SizedBox(height: 12),
 
-            if (lines.isNotEmpty) ...[
-              // Tabla de ítems (alineada en 4 columnas)
+            // Venta y cliente
+            pw.Text('${t(AppLocale.ticketReceiptNumberLabel)}: ${ticket.documentNo}'),
+            pw.Text('${t(AppLocale.ticketDateLabel)}: $date'),
+            if (servedBy.isNotEmpty) pw.Text('${t(AppLocale.ticketServedByLabel)}: $servedBy'),
+            pw.Text('${t(AppLocale.ticketCustomerLabel)}: ${ticket.customerName ?? t(AppLocale.ticketCashCustomerLabel)}'),
+            if (ticket.customerRut != null) pw.Text('${fiscal(AppLocale.ticketRutLabel)}: ${ticket.customerRut}'),
+            if (ticket.customerAddress != null) pw.Text('${t(AppLocale.ticketAddressLabel)}: ${ticket.customerAddress}'),
+            if (ticket.customerPhone != null) pw.Text('${t(AppLocale.ticketPhoneLabel)}: ${ticket.customerPhone}'),
+            pw.SizedBox(height: 12),
+
+            // Detalle
+            if (ticket.lines.isNotEmpty) ...[
               pw.Row(
                 children: [
                   pw.Expanded(
@@ -361,104 +387,85 @@ Future<Uint8List> generatePOSTicket(Map<String, dynamic> order, {required BuildC
                     child: pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
-                        pw.Text(AppLocale.ticketItemLabel.getString(context), maxLines: 1),
-                        pw.Text(AppLocale.ticketPriceTimesQuantityLabel.getString(context), maxLines: 1, style: smallTextStyle),
+                        pw.Text(t(AppLocale.ticketItemLabel), maxLines: 1),
+                        pw.Text(t(AppLocale.ticketPriceTimesQuantityLabel), maxLines: 1, style: smallTextStyle),
                       ],
                     ),
                   ),
                   pw.Expanded(
                     flex: 15,
-                    child: pw.Align(
-                      alignment: pw.Alignment.centerRight,
-                      child: pw.Text(AppLocale.ticketSubtotalLabel.getString(context), maxLines: 1),
-                    ),
+                    child: pw.Align(alignment: pw.Alignment.centerRight, child: pw.Text(t(AppLocale.ticketSubtotalLabel), maxLines: 1)),
                   ),
                 ],
               ),
               pw.Divider(),
               pw.SizedBox(height: 6),
-              ...lines.map((line) {
-                final name = orderLineDisplayName(line as Map);
-                final qty = (line['QtyOrdered'] as num?)?.toDouble() ?? 0.0;
-                final price = (line['PriceActual'] as num?)?.toDouble() ?? 0.0;
-                final net = (line['LineNetAmt'] as num?)?.toDouble() ?? 0.0;
-                final rate = (line['C_Tax_ID']?['Rate'] as num?)?.toDouble() ?? 0.0;
-                final tax = double.parse((net * (rate / 100)).toStringAsFixed(2));
-                final value = net + tax;
-                final description = line['Description']?.toString() ?? '';
-                final discount = (line['Discount'] as num?)?.toDouble() ?? 0.0;
-
-                return pw.Column(
+              for (final line in ticket.lines)
+                pw.Row(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    pw.Row(
-                      crossAxisAlignment: pw.CrossAxisAlignment.start,
-                      children: [
-                        pw.Expanded(
-                          flex: 20,
-                          child: pw.Column(
-                            crossAxisAlignment: pw.CrossAxisAlignment.start,
-                            children: [
-                              pw.Text(name, overflow: pw.TextOverflow.span),
-                              pw.Text('${money(price)} x ${qty.toStringAsFixed(qty % 1 == 0 ? 0 : 2)}', maxLines: 1, style: smallTextStyle),
-                              if (discount > 0)
-                                pw.Text(
-                                  '${AppLocale.ticketDiscountLabel.getString(context)}: ${discount.toStringAsFixed(2)}%',
-                                  maxLines: 1,
-                                  style: smallTextStyle.copyWith(fontStyle: pw.FontStyle.italic),
-                                ),
-                              if (description.isNotEmpty && description != name)
-                                pw.Text(description, maxLines: 1, style: smallTextStyle.copyWith(fontStyle: pw.FontStyle.italic)),
-                            ],
-                          ),
-                        ),
-                        pw.Expanded(
-                          flex: 15,
-                          child: pw.Align(alignment: pw.Alignment.centerRight, child: pw.Text(money(value), maxLines: 1)),
-                        ),
-                      ],
+                    pw.Expanded(
+                      flex: 20,
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(line.name, overflow: pw.TextOverflow.span),
+                          pw.Text('${formatClp(line.unitPrice)} x ${formatTicketNumber(line.quantity)}', maxLines: 1, style: smallTextStyle),
+                          if (line.hasDiscount)
+                            pw.Text(
+                              t(AppLocale.ticketListPriceDiscount)
+                                  .replaceAll('{price}', formatClp(line.listPrice))
+                                  .replaceAll('{discount}', formatTicketNumber(line.discount)),
+                              maxLines: 1,
+                              style: smallTextStyle.copyWith(fontStyle: pw.FontStyle.italic),
+                            ),
+                          if (line.description != null)
+                            pw.Text(line.description!, maxLines: 1, style: smallTextStyle.copyWith(fontStyle: pw.FontStyle.italic)),
+                        ],
+                      ),
+                    ),
+                    pw.Expanded(
+                      flex: 15,
+                      child: pw.Align(alignment: pw.Alignment.centerRight, child: pw.Text(formatClp(line.total), maxLines: 1)),
                     ),
                   ],
-                );
-              }),
+                ),
               pw.SizedBox(height: 6),
               pw.Divider(),
-              // Totales por items
-              pw.Text('${AppLocale.ticketItemCountLabel.getString(context)}: ${lines.length}'),
+              pw.Text('${t(AppLocale.ticketItemCountLabel)}: ${ticket.lines.length}'),
               pw.SizedBox(height: 12),
             ],
+
             // Formas de pago
             if (payments.isNotEmpty) ...[
-              pw.Text(AppLocale.ticketPaymentMethodsLabel.getString(context), style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
-              ...payments.map<pw.Widget>((payment) {
-                final payType = payment['C_POSTenderType_ID']?['identifier'] ?? AppLocale.ticketOtherPaymentMethod.getString(context);
-                final amount = (payment['PayAmt'] as num?)?.toDouble() ?? 0.0;
-                return pw.Text('- $payType: ${money(amount)}');
-              }),
+              pw.Text(t(AppLocale.ticketPaymentMethodsLabel), style: boldStyle),
+              for (final payment in payments)
+                pw.Text(
+                  '- ${payment['C_POSTenderType_ID']?['identifier'] ?? t(AppLocale.ticketOtherPaymentMethod)}: '
+                  '${formatClp(payment['PayAmt'] as num?)}',
+                ),
               pw.SizedBox(height: 10),
             ],
 
-            // Impuestos
-            pw.Text(
-              '${AppLocale.ticketNetBeforeITBMSLabel.getString(context)}: ${money(netSum)}',
-              style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
-            ),
-            pw.Text('ITBMS: ${money(taxTotal)}'),
-            pw.SizedBox(height: 12),
-
-            pw.Text(
-              '${AppLocale.ticketTotalLabel.getString(context)}: ${money(grandTotal)}',
-              style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14),
+            // Totales: neto e IVA de C_InvoiceTax / C_OrderTax, sin recalcular
+            if (ticket.net != null) amountRow(fiscal(AppLocale.ticketNetLabel), ticket.net!),
+            for (final tax in ticket.taxes)
+              amountRow(fiscal(AppLocale.ticketVatLabel).replaceAll('{rate}', formatTicketNumber(tax.rate)), tax.amount),
+            if (ticket.exempt != null) amountRow(fiscal(AppLocale.ticketExemptLabel), ticket.exempt!),
+            pw.SizedBox(height: 4),
+            amountRow(
+              fiscal(AppLocale.ticketTotalLabel).toUpperCase(),
+              ticket.total,
+              style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 12),
             ),
             pw.SizedBox(height: 10),
 
-            documentNumberBarcode(docNo, isPOS: true),
+            documentNumberBarcode(ticket.documentNo, isPOS: true),
 
-            // Footer
-            if (hasHeaderValue(POSPrinter.footer1)) pw.Text(POSPrinter.footer1!, textAlign: pw.TextAlign.center),
-            if (hasHeaderValue(POSPrinter.footer2)) pw.Text(POSPrinter.footer2!, textAlign: pw.TextAlign.center),
-            if (hasHeaderValue(POSPrinter.footer3)) pw.Text(POSPrinter.footer3!, textAlign: pw.TextAlign.center),
-            if (hasHeaderValue(POSPrinter.footer4)) pw.Text(POSPrinter.footer4!, textAlign: pw.TextAlign.center),
+            if (_hasHeaderValue(POSPrinter.footer1)) centered(POSPrinter.footer1!),
+            if (_hasHeaderValue(POSPrinter.footer2)) centered(POSPrinter.footer2!),
+            if (_hasHeaderValue(POSPrinter.footer3)) centered(POSPrinter.footer3!),
+            if (_hasHeaderValue(POSPrinter.footer4)) centered(POSPrinter.footer4!),
 
             pw.SizedBox(height: 56),
           ],
@@ -468,30 +475,4 @@ Future<Uint8List> generatePOSTicket(Map<String, dynamic> order, {required BuildC
   );
 
   return pdf.save();
-}
-
-Map<String, Map<String, double>> _calculateTaxSummary(List<dynamic> records) {
-  final Map<String, Map<String, double>> taxSummary = {};
-
-  for (var order in records) {
-    if (order.containsKey("C_OrderLine")) {
-      for (var line in order["C_OrderLine"]) {
-        final tax = line["C_Tax_ID"];
-        final String taxName = tax?["Name"]?.toString() ?? '';
-        final double taxRate = (tax?["Rate"] as num?)?.toDouble() ?? 0;
-        final double lineNetAmt = (line["LineNetAmt"] as num?)?.toDouble() ?? 0;
-
-        final taxKey = "$taxName (${taxRate.toStringAsFixed(0)}%)";
-
-        taxSummary.putIfAbsent(taxKey, () => {"net": 0.0, "tax": 0.0, "total": 0.0});
-
-        final double taxAmount = double.parse((lineNetAmt * (taxRate / 100)).toStringAsFixed(2));
-        taxSummary[taxKey]!["net"] = taxSummary[taxKey]!["net"]! + lineNetAmt;
-        taxSummary[taxKey]!["tax"] = taxSummary[taxKey]!["tax"]! + taxAmount;
-        taxSummary[taxKey]!["total"] = taxSummary[taxKey]!["total"]! + lineNetAmt + taxAmount;
-      }
-    }
-  }
-
-  return taxSummary;
 }

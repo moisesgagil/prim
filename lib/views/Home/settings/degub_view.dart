@@ -1,4 +1,5 @@
 import 'package:primware/API/sii/sii_capabilities.dart';
+import 'package:primware/API/sii/sii_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:primware/API/endpoint.dart';
@@ -402,6 +403,12 @@ class _DebugPageState extends State<DebugPage> {
                             _buildInfoRow('SII canIssueDte', SiiCapabilities.canIssueDte.toString()),
                             for (final capability in SiiCapability.values)
                               _buildInfoRow('SII ${capability.name}', SiiCapabilities.detail(capability)),
+                            _buildInfoRow('SII posDteCode', _value(SiiSession.posDteCode)),
+                            _buildInfoRow('SII emisor', _value(SiiSession.emitter?.legalName)),
+                            _buildInfoRow('SII emisor RUT', _value(SiiSession.emitter?.formattedRut)),
+                            _buildInfoRow('SII emisor dirección', _value(SiiSession.emitter?.fullAddress)),
+                            _buildInfoRow('SII emisor giro', _value(SiiSession.emitter?.giro)),
+                            _buildInfoRow('SII emisor faltan', _value(SiiSession.emitter?.missing.join(', '))),
                             _buildInfoRow(AppLocale.printerName.getString(context), _value(POSPrinter.headerName)),
                             _buildInfoRow(AppLocale.printerAddress.getString(context), _value(POSPrinter.headerAddress)),
                             _buildInfoRow(AppLocale.printerTaxId.getString(context), _value(POSPrinter.headerTaxID)),

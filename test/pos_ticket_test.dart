@@ -68,7 +68,7 @@ Future<void> main() async {
   });
 
   test('no quedan textos de la factura electrónica de Panamá', () {
-    final panama = RegExp(r'CUFE|DGI|Proveedor Autorizado|Qualified Authorized|Factura Electr', caseSensitive: false);
+    final panama = RegExp(r'CUFE|DGI|ITBMS|Proveedor Autorizado|Qualified Authorized|Factura Electr', caseSensitive: false);
     for (final texts in [AppLocale.es, AppLocale.en]) {
       final hits = texts.entries.where((e) => panama.hasMatch('${e.key} ${e.value}')).map((e) => e.key).toList();
       expect(hits, isEmpty);
