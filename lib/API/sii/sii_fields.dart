@@ -91,6 +91,34 @@ class SiiDteCodes {
   static const Set<String> boletas = {boleta, boletaExenta};
 }
 
+/// Valores de `CDS_DTE_ReceptionLog.DTE_STATUS` que Prim considera rechazo.
+///
+/// Según el código del plugin (rama 10.MGM), `DTE_STATUS` guarda dos cosas distintas:
+/// - el `STATUS` numérico de la respuesta de `DTEUpload` (`SiiSendDTE`): `0` es carga correcta,
+///   cualquier otro número es un error de carga;
+/// - el estado del envío que devuelve la consulta al SII (`QueryDteStatus`): `EPR`, `RPR`,
+///   `DOK`, `RCH`, etc.
+/// Lista SIN CONFIRMAR con el desarrollador del plugin (pregunta P5 del plan).
+class SiiStatusCodes {
+  SiiStatusCodes._();
+
+  /// Estados del envío que significan rechazo del SII.
+  static const Set<String> rejected = {
+    'RCH', // rechazado
+    'RFR', // rechazado por error en la firma
+    'RSC', // rechazado por error de schema
+    'RCT', // rechazado por error en la carátula
+  };
+
+  static bool isRejected(String? status) {
+    final value = status?.trim().toUpperCase() ?? '';
+    if (value.isEmpty) return false;
+    final uploadCode = int.tryParse(value);
+    if (uploadCode != null) return uploadCode != 0;
+    return rejected.contains(value);
+  }
+}
+
 /// Ajustes de la consulta de folio y TED después de vender.
 class SiiPrintConfig {
   SiiPrintConfig._();

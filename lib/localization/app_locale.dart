@@ -32,6 +32,30 @@ class AppLocale {
   static const String boletaExemptTitle = 'boletaExemptTitle';
   static const String boletaProvisionalTitle = 'boletaProvisionalTitle';
   static const String boletaProvisionalNotice = 'boletaProvisionalNotice';
+  static const String siiFetchingStamp = 'siiFetchingStamp';
+  static const String siiPendingTitle = 'siiPendingTitle';
+  static const String siiPendingFolioBody = 'siiPendingFolioBody';
+  static const String siiPendingTedBody = 'siiPendingTedBody';
+  static const String siiRejectedTitle = 'siiRejectedTitle';
+  static const String siiRejectedBody = 'siiRejectedBody';
+  static const String siiNotAvailableTitle = 'siiNotAvailableTitle';
+  static const String siiNotAvailableBody = 'siiNotAvailableBody';
+  static const String siiNotElectronicBody = 'siiNotElectronicBody';
+  static const String siiPendingHint = 'siiPendingHint';
+  static const String siiPrintProvisional = 'siiPrintProvisional';
+  static const String siiLater = 'siiLater';
+  static const String siiReprint = 'siiReprint';
+  static const String siiSectionTitle = 'siiSectionTitle';
+  static const String siiFolioLabel = 'siiFolioLabel';
+  static const String siiStatusLabel = 'siiStatusLabel';
+  static const String siiTrackIdLabel = 'siiTrackIdLabel';
+  static const String siiErrorLabel = 'siiErrorLabel';
+  static const String siiStateNotAvailable = 'siiStateNotAvailable';
+  static const String siiStateNotElectronic = 'siiStateNotElectronic';
+  static const String siiStatePendingFolio = 'siiStatePendingFolio';
+  static const String siiStatePendingTed = 'siiStatePendingTed';
+  static const String siiStateReady = 'siiStateReady';
+  static const String siiStateRejected = 'siiStateRejected';
   static const String ticketNetTotalLabel = 'ticketNetTotalLabel';
   static const String ticketGrandTotalLabel = 'ticketGrandTotalLabel';
   static const String ticketReceiptNumberLabel = 'ticketReceiptNumberLabel';
@@ -529,6 +553,30 @@ class AppLocale {
     boletaExemptTitle: 'EXEMPT ELECTRONIC RECEIPT No. {folio}',
     boletaProvisionalTitle: 'Provisional receipt - electronic receipt being stamped',
     boletaProvisionalNotice: 'Not valid as an electronic receipt',
+    siiFetchingStamp: 'Getting folio and electronic stamp…',
+    siiPendingTitle: 'Receipt pending',
+    siiPendingFolioBody: 'The SII has not assigned a folio to this sale yet.',
+    siiPendingTedBody: 'Receipt No. {folio} does not have its electronic stamp yet.',
+    siiRejectedTitle: 'Receipt rejected',
+    siiRejectedBody: 'The SII rejected this receipt: {error}',
+    siiNotAvailableTitle: 'No electronic invoicing',
+    siiNotAvailableBody: 'The server does not have SII electronic invoicing. Only a provisional receipt can be printed.',
+    siiNotElectronicBody: 'This POS does not issue electronic receipts; check its document type. Only a provisional receipt can be printed.',
+    siiPendingHint: 'The sale is saved as a pending receipt; you can reprint it from the order detail.',
+    siiPrintProvisional: 'Print provisional receipt',
+    siiLater: 'Later',
+    siiReprint: 'Reprint receipt',
+    siiSectionTitle: 'Electronic receipt',
+    siiFolioLabel: 'Folio',
+    siiStatusLabel: 'SII status',
+    siiTrackIdLabel: 'Track ID',
+    siiErrorLabel: 'Error',
+    siiStateNotAvailable: 'No SII plugin',
+    siiStateNotElectronic: 'Not electronic',
+    siiStatePendingFolio: 'Waiting for folio',
+    siiStatePendingTed: 'Waiting for stamp',
+    siiStateReady: 'Ready to print',
+    siiStateRejected: 'Rejected',
     ticketNetTotalLabel: 'Net total',
     ticketGrandTotalLabel: 'Grand total',
     ticketReceiptNumberLabel: 'Receipt',
@@ -1027,6 +1075,30 @@ class AppLocale {
     boletaExemptTitle: 'BOLETA NO AFECTA O EXENTA ELECTRÓNICA N° {folio}',
     boletaProvisionalTitle: 'Comprobante provisorio - boleta en proceso de timbraje',
     boletaProvisionalNotice: 'Documento no válido como boleta',
+    siiFetchingStamp: 'Obteniendo folio y timbre…',
+    siiPendingTitle: 'Boleta pendiente',
+    siiPendingFolioBody: 'El SII aún no asigna folio a esta venta.',
+    siiPendingTedBody: 'La boleta N° {folio} aún no tiene timbre electrónico.',
+    siiRejectedTitle: 'Boleta rechazada',
+    siiRejectedBody: 'El SII rechazó esta boleta: {error}',
+    siiNotAvailableTitle: 'Sin facturación electrónica',
+    siiNotAvailableBody: 'El servidor no tiene la facturación electrónica del SII. Solo se puede imprimir un comprobante provisorio.',
+    siiNotElectronicBody: 'Este POS no emite boletas electrónicas; revise su tipo de documento. Solo se puede imprimir un comprobante provisorio.',
+    siiPendingHint: 'La venta queda como boleta pendiente; puede reimprimirla desde el detalle de la orden.',
+    siiPrintProvisional: 'Imprimir comprobante provisorio',
+    siiLater: 'Más tarde',
+    siiReprint: 'Reimprimir boleta',
+    siiSectionTitle: 'Boleta electrónica',
+    siiFolioLabel: 'Folio',
+    siiStatusLabel: 'Estado SII',
+    siiTrackIdLabel: 'Track ID',
+    siiErrorLabel: 'Error',
+    siiStateNotAvailable: 'Sin plugin SII',
+    siiStateNotElectronic: 'No electrónica',
+    siiStatePendingFolio: 'Esperando folio',
+    siiStatePendingTed: 'Esperando timbre',
+    siiStateReady: 'Lista para imprimir',
+    siiStateRejected: 'Rechazada',
     ticketNetTotalLabel: 'Total Bruto',
     ticketGrandTotalLabel: 'Grand Total',
     ticketReceiptNumberLabel: 'Recibo',

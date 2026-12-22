@@ -1,4 +1,5 @@
 import 'package:primware/shared/format_amount.dart';
+import 'package:primware/views/Home/order/boleta_print_flow.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 
@@ -13,6 +14,7 @@ import 'package:primware/views/Home/order/my_order_new.dart';
 import 'package:primware/views/Home/order/order_funtions.dart';
 import '../../../shared/doc_type_chip.dart';
 import 'order_line_helper.dart';
+import 'sii_status_card.dart';
 
 class OrderDetailPage extends StatelessWidget {
   final Map<String, dynamic> order;
@@ -420,8 +422,12 @@ class OrderDetailPage extends StatelessWidget {
               void actionPrint() async {
                 final bool? confirmPrintTicket = await _printTicketConfirmation(context);
                 if (confirmPrintTicket == true) {
+                  if (POS.isPOS == true) {
+                    if (context.mounted) await printPosBoleta(context, order);
+                    return;
+                  }
                   try {
-                    final pdfBytes = POS.isPOS == true ? await generatePOSTicket(order, context: context) : await generateOrderTicket(order, context: context);
+                    final pdfBytes = await generateOrderTicket(order, context: context);
                     try {
                       final printers = await Printing.listPrinters();
                       final defaultPrinter = printers.firstWhere(
@@ -669,13 +675,15 @@ class OrderDetailPage extends StatelessWidget {
                             textAlign: TextAlign.center,
                           ),
                           if (POSPrinter.headerTaxID != null)
-                            Text('RUC: ${POSPrinter.headerTaxID}', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                            Text('RUT: ${POSPrinter.headerTaxID}', style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
                           const SizedBox(height: 16),
                         ],
                       ),
                     ),
 
                     _buildHeader(order: order, context: context, hasCreditNote: hasCreditNote, textColor: textColor),
+
+                    if (POS.isPOS == true && !isReturn && isComplete) SiiStatusCard(order: order, textColor: textColor),
 
                     _buildDashedDivider(),
 

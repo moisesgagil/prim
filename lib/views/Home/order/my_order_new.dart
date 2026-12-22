@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:primware/views/Home/order/boleta_print_flow.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:primware/API/user.api.dart';
@@ -19,12 +20,10 @@ import '../../../shared/formater.dart';
 import '../../../shared/toast_message.dart';
 import '../../../theme/colors.dart';
 import '../bpartner/bpartner_new.dart';
-import 'my_order_print_generator.dart';
 import 'my_order_detail.dart';
 import 'order_funtions.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:printing/printing.dart';
 import '../product/product_new.dart';
 import 'package:primware/shared/shimmer_list.dart';
 import 'product_selection_popup.dart';
@@ -2463,42 +2462,8 @@ class _OrderNewPageState extends State<OrderNewPage> {
           final confirmPrintTicket = await _printTicketConfirmation(context);
           if (!mounted) return;
           if (confirmPrintTicket == true) {
-            try {
-              final pdfBytes = await generatePOSTicket(order, context: context);
-
-              try {
-                final printers = await Printing.listPrinters();
-                final defaultPrinter = printers.firstWhere(
-                  (p) => p.isDefault,
-                  orElse: () => printers.isNotEmpty
-                      ? printers.first
-                      : throw Exception('No hay impresoras disponibles'),
-                );
-
-                await Printing.directPrintPdf(
-                  printer: defaultPrinter,
-                  usePrinterSettings: true,
-                  dynamicLayout: true,
-                  onLayout: (_) => pdfBytes,
-                );
-              } catch (e) {
-                await Printing.sharePdf(
-                  bytes: pdfBytes,
-                  filename: 'Order_${order['DocumentNo']}.pdf',
-                );
-              }
-            } catch (e) {
-              try {
-                final pdfBytes = await generatePOSTicket(
-                  order,
-                  context: context,
-                );
-                await Printing.sharePdf(
-                  bytes: pdfBytes,
-                  filename: 'Order_${order['DocumentNo']}.pdf',
-                );
-              } catch (_) {}
-            }
+            await printPosBoleta(context, order);
+            if (!mounted) return;
           }
         } else if (!widget.isRefund) {
           //? Mostrar detalle de la orden [NO Es POS]

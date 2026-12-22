@@ -1,4 +1,6 @@
 import 'package:primware/shared/format_amount.dart';
+import 'package:primware/views/Home/order/boleta_print_flow.dart';
+import 'package:primware/views/Home/order/pending_boleta_store.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -191,8 +193,12 @@ class _OrderListPageState extends State<OrderListPage> {
   Future<void> _printTicket(Map<String, dynamic> order) async {
     final bool? confirm = await _printTicketConfirmation(context);
     if (confirm == true) {
+      if (POS.isPOS == true) {
+        if (mounted) await printPosBoleta(context, order);
+        return;
+      }
       try {
-        final pdfBytes = POS.isPOS == true ? await generatePOSTicket(order, context: context) : await generateOrderTicket(order, context: context);
+        final pdfBytes = await generateOrderTicket(order, context: context);
 
         try {
           final printers = await Printing.listPrinters();
@@ -252,6 +258,7 @@ class _OrderListPageState extends State<OrderListPage> {
   void initState() {
     super.initState();
     OrderHistoryRepository.instance.addListener(_onHistoryCacheChanged);
+    PendingBoletaStore.instance.refresh();
     _initializeHistory();
   }
 
@@ -1231,6 +1238,30 @@ class _OrderListPageState extends State<OrderListPage> {
     );
   }
 
+  /// La venta quedó como boleta pendiente de impresión (sin folio o sin timbre al vender).
+  Widget _buildPendingBoletaPill() {
+    const Color baseColor = Colors.orange;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: baseColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(50),
+        border: Border.all(color: baseColor, width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.hourglass_top, size: 14, color: baseColor),
+          const SizedBox(width: 6),
+          Text(
+            AppLocale.siiPendingTitle.getString(context),
+            style: const TextStyle(fontSize: 12, color: baseColor, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDocStatusPill(Map<String, dynamic> order) {
     final String? statusCode = order['DocStatus'] as String?;
     if (statusCode == null) {
@@ -1530,7 +1561,16 @@ class _OrderListPageState extends State<OrderListPage> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: [_buildSubtypePill(order), _buildDocStatusPill(order), if (hasCreditNote) _buildCreditMemoPill()],
+              children: [
+                _buildSubtypePill(order),
+                _buildDocStatusPill(order),
+                if (hasCreditNote) _buildCreditMemoPill(),
+                ValueListenableBuilder<Set<int>>(
+                  valueListenable: PendingBoletaStore.instance.orderIds,
+                  builder: (context, pending, _) =>
+                      pending.contains(order['id']) ? _buildPendingBoletaPill() : const SizedBox.shrink(),
+                ),
+              ],
             ),
           ],
         ),

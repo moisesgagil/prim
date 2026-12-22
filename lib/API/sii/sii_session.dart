@@ -7,6 +7,7 @@ import '../../shared/rut.dart';
 import '../endpoint.dart';
 import '../pos.api.dart';
 import '../token.api.dart';
+import 'sii_api.dart';
 import 'sii_capabilities.dart';
 import 'sii_fields.dart';
 
@@ -91,6 +92,7 @@ class SiiSession {
     _emitters.clear();
     _posDteCode = null;
     SiiCapabilities.reset();
+    SiiApi.reset();
   }
 
   static Future<void> load({http.Client? client}) async {

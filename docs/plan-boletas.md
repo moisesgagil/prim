@@ -1,6 +1,6 @@
 # Plan: boletas electrónicas Chile (DTE 39 / 41) en Prim — rama CHL
 
-Fecha: 2026-12-08 · Estado: **plan revisado; implementación autorizada solo para F0–F2**
+Fecha: 2026-12-08 · Estado: **F0–F3 implementadas** (F3 el 2026-12-17: `lib/API/sii/sii_api.dart`, `boleta_print_flow.dart`, `pending_boleta_store.dart`, `sii_status_card.dart`); F4–F5 esperan al plugin
 (sección 6).
 
 > **Revisión 2026-12-08, contrastada con el código del plugin:**
