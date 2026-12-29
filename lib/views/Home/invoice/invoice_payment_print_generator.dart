@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:primware/country/money.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -11,7 +12,7 @@ import '../../../shared/document_number_barcode.dart';
 
 bool _hasText(dynamic value) => (value?.toString() ?? '').trim().isNotEmpty;
 
-String _money(num value) => 'B/.${value.toStringAsFixed(2)}';
+String _money(num value) => Money.current.printedPlain(value);
 
 List<pw.Widget> _header(InvoicePaymentReceipt receipt, {required bool compact}) => [
   if (POSPrinter.logo != null)

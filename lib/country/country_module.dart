@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'money.dart';
 import 'panama/panama_module.dart';
 
 /// Todo lo que cambia entre países: identificación fiscal, facturación electrónica, columnas
@@ -22,6 +23,15 @@ abstract class CountryModule {
 
   /// Al cerrar o vencer la sesión y al cambiar de organización.
   void resetSession();
+
+  // Moneda ------------------------------------------------------------------
+
+  /// Si la moneda y el impuesto incluido (`IsTaxIncluded`) se leen de la lista de precios. Con
+  /// `false` la moneda es la de [moneyStyle] y el impuesto siempre se suma al precio.
+  bool get moneyFromPriceList;
+
+  /// Símbolos y separadores de la moneda; [isoCode] es null si aún no se conoce.
+  MoneyStyle moneyStyle(String? isoCode);
 
   // Tipos de documento ------------------------------------------------------
 

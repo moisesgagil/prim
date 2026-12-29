@@ -1,4 +1,5 @@
 // lib/views/Home/report/close_cash_detail.dart
+import 'package:primware/country/money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:primware/shared/button.widget.dart';
@@ -645,5 +646,5 @@ class _CloseCashDetailPageState extends State<CloseCashDetailPage> {
     return double.tryParse(s) ?? 0.0;
   }
 
-  static String _money(double v) => "\$${v.toStringAsFixed(2)}";
+  static String _money(double v) => Money.current.screen(v);
 }

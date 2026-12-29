@@ -1,4 +1,4 @@
-import 'package:primware/shared/format_amount.dart';
+import 'package:primware/country/money.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -983,7 +983,7 @@ class _OrderListPageState extends State<OrderListPage> {
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: contentColor, fontWeight: FontWeight.w500),
                       ),
                       Text(
-                        'B/.${formatAmount(receipt.totalApplied)}',
+                        Money.current.printed(receipt.totalApplied),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: contentColor, fontWeight: FontWeight.w800),
                       ),
                     ],
@@ -1508,17 +1508,17 @@ class _OrderListPageState extends State<OrderListPage> {
                     children: [
                       _buildAmountItem(
                         label: AppLocale.subtotal.getString(context),
-                        value: formatAmount(totalLines),
+                        value: Money.current.amount(totalLines),
                         icon: Icons.receipt_long_outlined,
                       ),
                       _buildAmountItem(
                         label: AppLocale.taxes.getString(context),
-                        value: formatAmount(taxAmount),
+                        value: Money.current.amount(taxAmount),
                         icon: Icons.account_balance_wallet_outlined,
                       ),
                       _buildAmountItem(
                         label: AppLocale.total.getString(context),
-                        value: formatAmount(grandTotal),
+                        value: Money.current.amount(grandTotal),
                         icon: Icons.payments_rounded,
                         highlight: true,
                       ),

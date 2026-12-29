@@ -1,3 +1,4 @@
+import 'package:primware/country/money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 
@@ -245,7 +246,7 @@ class _HeldTicketPageState extends State<HeldTicketPage> {
                                 ),
                                 _InfoBadge(
                                   icon: Icons.attach_money_rounded,
-                                  text: '${AppLocale.total.getString(context)}: \$${total.toStringAsFixed(2)}',
+                                  text: '${AppLocale.total.getString(context)}: ${Money.current.screen(total)}',
                                   color: Colors.green.shade700,
                                 ),
                                 _InfoBadge(
@@ -305,7 +306,7 @@ class _HeldTicketPageState extends State<HeldTicketPage> {
                                       style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                                     ),
                                     trailing: Text(
-                                      '\$${payment['amount'] ?? '0.00'}',
+                                      Money.current.screen(payment['amount']),
                                       style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.green.shade700),
                                     ),
                                   ),

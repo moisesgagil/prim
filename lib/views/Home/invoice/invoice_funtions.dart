@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:primware/country/money.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart';
 import 'package:primware/API/endpoint.dart';
@@ -91,23 +92,23 @@ List<Map<String, dynamic>> buildFifoAllocationLines({
     if (id == null || id <= 0) {
       throw ArgumentError('Un método de pago no tiene un ID válido.');
     }
-    final cents = _moneyToCents(payment['amount']);
-    if (cents <= 0) {
+    final units = _moneyToUnits(payment['amount']);
+    if (units <= 0) {
       throw ArgumentError('Los montos de pago deben ser mayores que cero.');
     }
-    return {'id': id, 'remaining': cents};
+    return {'id': id, 'remaining': units};
   }).toList();
   final invoiceQueue = invoices.map((invoice) {
     final id = _asInt(invoice['id']);
     if (id == null || id <= 0) {
       throw ArgumentError('Una factura no tiene un ID válido.');
     }
-    final cents = _moneyToCents(invoice['amountToPay']);
-    final outstandingCents = _moneyToCents(invoice['outstandingDebt']);
-    if (cents <= 0 || cents > outstandingCents) {
+    final units = _moneyToUnits(invoice['amountToPay']);
+    final outstandingUnits = _moneyToUnits(invoice['outstandingDebt']);
+    if (units <= 0 || units > outstandingUnits) {
       throw ArgumentError('El monto asignado excede el saldo de una factura.');
     }
-    return {'id': id, 'remaining': cents};
+    return {'id': id, 'remaining': units};
   }).toList();
 
   final paymentTotal = paymentQueue.fold<int>(
@@ -133,7 +134,7 @@ List<Map<String, dynamic>> buildFifoAllocationLines({
     final invoice = invoiceQueue[invoiceIndex];
     final paymentRemaining = payment['remaining'] as int;
     final invoiceRemaining = invoice['remaining'] as int;
-    final allocatedCents = paymentRemaining < invoiceRemaining
+    final allocatedUnits = paymentRemaining < invoiceRemaining
         ? paymentRemaining
         : invoiceRemaining;
     final methodId = payment['id'] as int;
@@ -143,14 +144,14 @@ List<Map<String, dynamic>> buildFifoAllocationLines({
       'C_Payment_ID': '@payment_$methodId\$.id@',
       'C_Invoice_ID': invoice['id'],
       'C_BPartner_ID': bPartnerId,
-      'Amount': allocatedCents / 100,
+      'Amount': Money.current.fromUnits(allocatedUnits),
       'DiscountAmt': 0,
       'WriteOffAmt': 0,
       'OverUnderAmt': 0,
     });
 
-    payment['remaining'] = paymentRemaining - allocatedCents;
-    invoice['remaining'] = invoiceRemaining - allocatedCents;
+    payment['remaining'] = paymentRemaining - allocatedUnits;
+    invoice['remaining'] = invoiceRemaining - allocatedUnits;
     if (payment['remaining'] == 0) paymentIndex++;
     if (invoice['remaining'] == 0) invoiceIndex++;
   }
@@ -973,7 +974,7 @@ String _formatDate(DateTime date) =>
     '${date.month.toString().padLeft(2, '0')}-'
     '${date.day.toString().padLeft(2, '0')}';
 
-int _moneyToCents(dynamic value) => (_asDouble(value) * 100 + 1e-7).round();
+int _moneyToUnits(dynamic value) => Money.current.toUnits(_asDouble(value));
 
 int? _asInt(dynamic value) {
   if (value is int) return value;
@@ -1010,11 +1011,7 @@ String? _optionalText(dynamic value) {
   return text.isEmpty ? null : text;
 }
 
-double _roundMoney(num value) {
-  final scaled = value * 100;
-  final adjustment = value >= 0 ? 1e-9 : -1e-9;
-  return (scaled + adjustment).round() / 100;
-}
+double _roundMoney(num value) => Money.current.round(value);
 
 String _cleanIdentifier(dynamic value) {
   final text = value?.toString().trim() ?? '';

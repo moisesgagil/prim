@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:primware/country/money.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:primware/API/pos.api.dart';
@@ -12,7 +13,7 @@ Future<Uint8List> generateCloseCashPOSTicket(Map<String, dynamic> data) async {
   // Helpers
   String str(dynamic v) => v?.toString() ?? '';
   bool hasHeaderValue(dynamic value) => value != null && value.toString().isNotEmpty;
-  String money(num? v) => 'B/.${(v ?? 0).toDouble().toStringAsFixed(2)}';
+  String money(num? v) => Money.current.printedPlain((v ?? 0).toDouble());
   double toDouble(dynamic val) {
     if (val == null) return 0.0;
     if (val is num) return val.toDouble();

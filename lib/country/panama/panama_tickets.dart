@@ -11,10 +11,10 @@ import '../../API/pos.api.dart';
 import '../../API/token.api.dart';
 import '../../localization/app_locale.dart';
 import '../../shared/document_number_barcode.dart';
-import '../../shared/format_amount.dart';
 import '../../shared/format_date.dart';
 import '../../shared/header_value.dart';
 import '../../views/Home/order/order_line_helper.dart';
+import '../money.dart';
 import 'fe_api.dart';
 import 'fe_session.dart';
 
@@ -52,7 +52,7 @@ Future<Uint8List> generateOrderTicket(
   Map<String, dynamic>? electronicInvoiceInfo,
 }) async {
   // Currency formatter
-  final NumberFormat nf = NumberFormat.currency(locale: 'en_US', symbol: 'B/.', decimalDigits: 2);
+  final NumberFormat nf = NumberFormat.currency(locale: 'en_US', symbol: Money.current.printSymbol, decimalDigits: Money.current.decimals);
 
   // Fetch FE info if order['id'] exists
   Map<String, dynamic>? feInfo = electronicInvoiceInfo;
@@ -264,7 +264,7 @@ Future<Uint8List> generatePOSTicket(
 
   // Helpers
   String str(dynamic v) => v?.toString() ?? '';
-  String money(num? v) => 'B/.${formatAmount(v)}';
+  String money(num? v) => Money.current.printed(v);
 
   final docTypename = orderRollTicketTitle(order);
 

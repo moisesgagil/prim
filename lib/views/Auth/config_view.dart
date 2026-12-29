@@ -1,6 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:primware/country/country_module.dart';
+import 'package:primware/country/money.dart';
 import 'package:flutter/material.dart';
 import 'package:primware/views/Home/order/my_order_new.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -223,6 +224,7 @@ class _ConfigPageState extends State<ConfigPage> {
       Token.adOrgInfoUU = null;
       POS.priceListID = null;
       POS.priceListVersionID = null;
+      Money.reset();
       POS.bankAccountID = null;
       POS.cPaymentTermID = null;
       POS.docTypeID = null;

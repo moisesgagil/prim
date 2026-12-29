@@ -1,3 +1,4 @@
+import 'package:primware/country/money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:primware/shared/custom_container.dart';
@@ -10,8 +11,6 @@ import '../../../shared/footer.dart';
 import '../../../shared/shimmer_list.dart';
 import 'close_cash_detail.dart';
 import 'close_cash_dates.dart';
-import '../../../shared/format_amount.dart';
-import '../../../API/pos.api.dart';
 import 'report_funtions.dart';
 
 class CloseCashPage extends StatefulWidget {
@@ -152,7 +151,7 @@ class _CloseCashPageState extends State<CloseCashPage> {
                     children: [
                       Text(AppLocale.total.getString(context), style: Theme.of(context).textTheme.titleSmall),
                       Text(
-                        '${POS.currencySymbol ?? '\$'}${formatAmount(num.tryParse(record['GrandTotal']?.toString() ?? ''))}',
+                        Money.current.screen(num.tryParse(record['GrandTotal']?.toString() ?? '')),
                         style: Theme.of(
                           context,
                         ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary),

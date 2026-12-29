@@ -1,6 +1,7 @@
 // ignore_for_file: unused_local_variable, unused_element, deprecated_member_use, use_build_context_synchronously, avoid_print, depend_on_referenced_packages
 
 import 'package:primware/country/country_module.dart';
+import 'package:primware/country/money.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -409,6 +410,7 @@ Future<void> _loadPOSData(BuildContext context) async {
         //? No hay Terminal PDV configurado para este usuario, obteniendo datos por defecto del priceList
         POS.priceListID ??= await _getMPriceListID();
         POS.priceListVersionID = await getMPriceListVersion(POS.priceListID ?? 0);
+        await _loadCurrency();
         POS.cPaymentTermID = await _getcPaymentTermID();
         await fetchTaxs();
         await _getCDocTypeComplete();
@@ -438,6 +440,7 @@ Future<void> _loadPOSData(BuildContext context) async {
       POS.discountChargeID = discountChargeId is num && discountChargeId.toInt() > 0 ? discountChargeId.toInt() : null;
       await _loadDiscountTaxConfig();
       POS.priceListVersionID = await getMPriceListVersion(POS.priceListID ?? 0);
+      await _loadCurrency();
 
       await fetchTaxs();
 
@@ -587,6 +590,7 @@ Future<int?> getMPriceListVersion(int id) async {
     if (response.statusCode == 200) {
       final responseData = json.decode(response.body);
       final record = responseData['records'][0];
+      POS.savePriceList(id, record);
       final versions = record['M_PriceList_Version'] as List?;
       if (versions != null && versions.isNotEmpty) {
         final latestVersion = versions.first;
@@ -603,6 +607,39 @@ Future<int?> getMPriceListVersion(int id) async {
     CurrentLogMessage.add('Error en _getMPriceListVersion: $e', level: 'ERROR', tag: '_getMPriceListVersion');
   }
   return null;
+}
+
+/// Moneda de la lista de precios del POS. La lista ya se consultó; aquí solo faltan los decimales
+/// y el símbolo.
+Future<void> _loadCurrency() async {
+  final priceList = POS.priceList(POS.priceListID);
+  if (!CountryModule.current.moneyFromPriceList || priceList?.currencyId == null) {
+    Money.reset();
+    return;
+  }
+  Map<String, dynamic>? currency;
+  try {
+    final response = await get(
+      Uri.parse('${EndPoints.cCurrency}?\$filter=C_Currency_ID eq ${priceList!.currencyId}&\$select=ISO_Code,CurSymbol,StdPrecision'),
+      headers: {'Content-Type': 'application/json', 'Authorization': Token.auth!},
+    );
+    if (response.statusCode == 200) {
+      final records = json.decode(utf8.decode(response.bodyBytes))['records'] as List?;
+      if (records != null && records.isNotEmpty) currency = Map<String, dynamic>.from(records.first);
+    }
+    if (currency == null) {
+      CurrentLogMessage.add('No se pudo leer la moneda: ${response.statusCode}', level: 'WARNING', tag: '_loadCurrency');
+    }
+  } catch (e) {
+    CurrentLogMessage.add('No se pudo leer la moneda: $e', level: 'WARNING', tag: '_loadCurrency');
+  }
+  final isoCode = currency?['ISO_Code']?.toString() ?? priceList!.isoCode;
+  final knownDecimals = CountryModule.current.moneyStyle(isoCode).decimals;
+  Money.current = Money.of(
+    isoCode: isoCode,
+    symbol: currency?['CurSymbol']?.toString(),
+    decimals: (currency?['StdPrecision'] as num?)?.toInt() ?? knownDecimals ?? priceList!.pricePrecision,
+  );
 }
 
 Future<int?> _getcPaymentTermID() async {

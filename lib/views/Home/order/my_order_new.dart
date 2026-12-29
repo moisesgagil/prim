@@ -18,6 +18,8 @@ import '../../../shared/custom_spacer.dart';
 import '../../../shared/custom_textfield.dart';
 import '../../../shared/footer.dart';
 import '../../../shared/formater.dart';
+import '../../../country/money.dart';
+import 'sale_math.dart';
 import '../../../shared/toast_message.dart';
 import '../../../theme/colors.dart';
 import '../bpartner/bpartner_new.dart';
@@ -119,7 +121,10 @@ class _OrderNewPageState extends State<OrderNewPage> {
   double total = 0.0;
 
   // ==== Helpers for monetary rounding and comparisons ====
-  // Redondeo HALF-UP estable a 2 decimales (evita 8.414999 => 8.41)
+  // Montos: a los decimales de la moneda de la lista de precios.
+  double _round(num v) => Money.current.round(v);
+
+  // Cantidades y porcentajes: HALF-UP estable a 2 decimales (evita 8.414999 => 8.41)
   double _r2(num v) {
     final x = v * 100.0;
     final adj = v >= 0 ? 1e-9 : -1e-9; // empuja .4999999 a .5
@@ -565,7 +570,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
           final tenderId = (tenderField is Map)
               ? tenderField['id']
               : tenderField;
-          final amt = (p['PayAmt'] ?? p['Amount'] ?? 0).toString();
+          final amt = Money.current.editable(p['PayAmt'] ?? p['Amount'] ?? 0);
           if (tenderId != null && paymentControllers.containsKey(tenderId)) {
             paymentControllers[tenderId]!.text = amt;
           }
@@ -672,7 +677,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
   ];
 
   double _controllerAmount(int methodId) {
-    return _r2(
+    return _round(
       double.tryParse(
             paymentControllers[methodId]?.text.trim().replaceAll(',', '.') ??
                 '',
@@ -686,8 +691,11 @@ class _OrderNewPageState extends State<OrderNewPage> {
       POS.discountTaxID != null &&
       POS.discountTaxRate != null;
 
-  Map<int, Map<String, double>> _productTaxGroups() {
-    final groups = <int, Map<String, double>>{};
+  bool get _taxIncluded => POS.isTaxIncluded(bpartnerPriceListID);
+  SaleMath get _math => SaleMath(money: Money.current, taxIncluded: _taxIncluded);
+
+  Map<int, TaxGroup> _productTaxGroups() {
+    final groups = <int, TaxGroup>{};
     for (final line in invoiceLines) {
       final dynamic taxIdValue = line['C_Tax_ID'];
       if (taxIdValue is! num) continue;
@@ -700,72 +708,38 @@ class _OrderNewPageState extends State<OrderNewPage> {
       final rate = rawRate is num
           ? rawRate.toDouble()
           : double.tryParse('${rawRate ?? 0}') ?? 0.0;
-      final base = _r2(
+      final base = _round(
         ((line['price'] ?? 0) as num) * ((line['quantity'] ?? 1) as num),
       );
-      final group = groups.putIfAbsent(
-        taxId,
-        () => <String, double>{'Base': 0.0, 'Rate': rate},
-      );
-      group['Base'] = _r2((group['Base'] ?? 0.0) + base);
+      final group = groups[taxId];
+      groups[taxId] = TaxGroup(_round((group?.base ?? 0.0) + base), group?.rate ?? rate);
     }
     return groups;
   }
 
-  double _simulatedTotalForDiscountBase(double discountBase) {
-    final groups = _productTaxGroups().map(
-      (taxId, group) => MapEntry(taxId, <String, double>{...group}),
-    );
-    final discountTaxId = POS.discountTaxID;
-    if (discountTaxId != null) {
-      final group = groups.putIfAbsent(
-        discountTaxId,
-        () => <String, double>{'Base': 0.0, 'Rate': POS.discountTaxRate ?? 0.0},
+  double _simulatedTotalForDiscountBase(double discountBase) =>
+      _math.totalWithDiscount(
+        subtotal: subtotal,
+        discountBase: discountBase,
+        groups: _productTaxGroups(),
+        discountTaxId: POS.discountTaxID,
+        discountTaxRate: POS.discountTaxRate,
       );
-      group['Base'] = _r2((group['Base'] ?? 0.0) - discountBase);
-      group['Rate'] = POS.discountTaxRate ?? group['Rate'] ?? 0.0;
-    }
-    final tax = _r2(
-      groups.values
-          .map(
-            (group) =>
-                _r2((group['Base'] ?? 0.0) * (group['Rate'] ?? 0.0) / 100),
-          )
-          .fold(0.0, (sum, amount) => sum + amount),
-    );
-    return _r2(subtotal - discountBase + tax);
-  }
 
   double _effectiveDiscountForBase(double base, double previousBase) {
-    return _r2(
+    return _round(
       _simulatedTotalForDiscountBase(previousBase) -
           _simulatedTotalForDiscountBase(previousBase + base),
     );
   }
 
   double _baseDiscountForGross(double gross, double previousBase) {
-    if (gross <= 0 || POS.discountTaxRate == null) return 0.0;
-    final approximateCents = (gross / (1 + POS.discountTaxRate! / 100) * 100)
-        .floor();
-    double best = 0.0;
-    double bestEffective = 0.0;
-    for (
-      var cents = approximateCents - 10;
-      cents <= approximateCents + 10;
-      cents++
-    ) {
-      if (cents < 0) continue;
-      final candidate = _r2(cents / 100);
-      final candidateEffective = _effectiveDiscountForBase(
-        candidate,
-        previousBase,
-      );
-      if (candidateEffective <= gross && candidateEffective > bestEffective) {
-        best = candidate;
-        bestEffective = candidateEffective;
-      }
-    }
-    return best;
+    if (POS.discountTaxRate == null) return 0.0;
+    return _math.discountBaseFor(
+      gross,
+      POS.discountTaxRate!,
+      (base) => _effectiveDiscountForBase(base, previousBase),
+    );
   }
 
   double _normalizedDiscountAmount(
@@ -794,16 +768,16 @@ class _OrderNewPageState extends State<OrderNewPage> {
       lines.add({
         'Amount': base,
         'C_Tax_ID': POS.discountTaxID,
-        'TaxAmount': _r2(effective - base),
+        'TaxAmount': _round(effective - base),
         'EffectiveAmount': effective,
         'MethodId': methodId,
       });
-      cumulativeBase = _r2(cumulativeBase + base);
+      cumulativeBase = _round(cumulativeBase + base);
     }
     return lines;
   }
 
-  double get totalDiscount => _r2(
+  double get totalDiscount => _round(
     _buildDiscountLines()
         .map((line) => (line['EffectiveAmount'] as num).toDouble())
         .fold(0.0, (sum, amount) => sum + amount),
@@ -813,21 +787,24 @@ class _OrderNewPageState extends State<OrderNewPage> {
     final discountBase = _buildDiscountLines()
         .map((line) => (line['Amount'] as num).toDouble())
         .fold(0.0, (sum, amount) => sum + amount);
-    return _r2(
+    return _round(
       _simulatedTotalForDiscountBase(discountBase).clamp(0.0, totalAmount),
     );
   }
 
-  double get listSubtotal => _r2(subtotal + lineDiscountTotal);
+  /// Con impuesto incluido el neto es el total menos el impuesto que ya trae.
+  double get displaySubtotal => _taxIncluded ? _round(total - getTotalTaxAmount()) : subtotal;
 
-  double get lineDiscountTotal => _r2(
+  double get listSubtotal => _round(subtotal + lineDiscountTotal);
+
+  double get lineDiscountTotal => _round(
     invoiceLines
         .map((line) {
           final priceList = ((line['PriceList'] ?? line['price'] ?? 0) as num)
               .toDouble();
           final priceActual = ((line['price'] ?? 0) as num).toDouble();
           final quantity = ((line['quantity'] ?? 1) as num).toDouble();
-          return _r2(
+          return _round(
             ((priceList - priceActual).clamp(0.0, priceList)) * quantity,
           );
         })
@@ -838,7 +815,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
     return _orderedDiscountMethods
         .map((method) {
           final methodId = method['id'] as int;
-          final amount = _r2(
+          final amount = _round(
             _buildDiscountLines()
                 .where((line) => line['MethodId'] == methodId)
                 .map((line) => (line['EffectiveAmount'] as num).toDouble())
@@ -854,10 +831,10 @@ class _OrderNewPageState extends State<OrderNewPage> {
   }
 
   double get retireDiscountAmount =>
-      _normalizedDiscountAmount(_r2(totalAmount * 0.25));
+      _normalizedDiscountAmount(_round(totalAmount * 0.25));
 
   void _clampGlobalDiscount(int methodId, String rawValue) {
-    final otherDiscounts = _r2(
+    final otherDiscounts = _round(
       paymentMethods
           .where(
             (method) => _isDiscountMethod(method) && method['id'] != methodId,
@@ -865,26 +842,27 @@ class _OrderNewPageState extends State<OrderNewPage> {
           .map((method) => _controllerAmount(method['id'] as int))
           .fold(0.0, (sum, amount) => sum + amount),
     );
-    final maximum = _r2((totalAmount - otherDiscounts).clamp(0.0, totalAmount));
+    final maximum = _round((totalAmount - otherDiscounts).clamp(0.0, totalAmount));
     final current = _controllerAmount(methodId);
     if (current > maximum) {
-      paymentControllers[methodId]?.text = maximum.toStringAsFixed(2);
+      paymentControllers[methodId]?.text = Money.current.fixed(maximum);
       paymentControllers[methodId]?.selection = TextSelection.collapsed(
         offset: paymentControllers[methodId]!.text.length,
       );
     }
     final decimals = rawValue.replaceAll(',', '.').split('.');
+    // Sin decimales no se sabe cuándo se terminó de escribir: el ajuste se ve en el resumen.
     if (decimals.length == 2 &&
-        decimals.last.length >= 2 &&
+        decimals.last.length >= Money.current.decimals &&
         _controllerAmount(methodId) > 0) {
-      final effective = _r2(
+      final effective = _round(
         _buildDiscountLines()
             .where((line) => line['MethodId'] == methodId)
             .map((line) => (line['EffectiveAmount'] as num).toDouble())
             .fold(0.0, (sum, amount) => sum + amount),
       );
       if (effective != _controllerAmount(methodId)) {
-        paymentControllers[methodId]?.text = effective.toStringAsFixed(2);
+        paymentControllers[methodId]?.text = Money.current.fixed(effective);
         paymentControllers[methodId]?.selection = TextSelection.collapsed(
           offset: paymentControllers[methodId]!.text.length,
         );
@@ -919,7 +897,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
         _sale.add(SaleAction.clearedPayments);
       }
       for (final controller in paymentControllers.values) {
-        controller.text = '0.00';
+        controller.text = Money.current.fixed(0);
       }
       _lockedPayments.clear();
       yappyTransactionId = null;
@@ -930,7 +908,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
 
   Future<void> _applyRetireDiscount(int methodId) async {
     final discount = retireDiscountAmount;
-    final otherDiscounts = _r2(
+    final otherDiscounts = _round(
       paymentMethods
           .where(
             (method) => _isDiscountMethod(method) && method['id'] != methodId,
@@ -938,17 +916,17 @@ class _OrderNewPageState extends State<OrderNewPage> {
           .map((method) => _controllerAmount(method['id'] as int))
           .fold(0.0, (sum, amount) => sum + amount),
     );
-    final normalPayments = _r2(
+    final normalPayments = _round(
       paymentControllers.entries
           .where((entry) => !_isDiscountMethod(_paymentMethod(entry.key)))
           .map((entry) => _controllerAmount(entry.key))
           .fold(0.0, (sum, amount) => sum + amount),
     );
-    final projectedDiscount = _r2(
+    final projectedDiscount = _round(
       (discount + otherDiscounts).clamp(0.0, totalAmount),
     );
     final exceedsNetTotal =
-        normalPayments > _r2(totalAmount - projectedDiscount);
+        normalPayments > _round(totalAmount - projectedDiscount);
 
     if (exceedsNetTotal && yappyTransactionId != null) {
       final transactionId = yappyTransactionId!;
@@ -972,16 +950,16 @@ class _OrderNewPageState extends State<OrderNewPage> {
 
     setState(() {
       _sale.add(SaleAction.discount, tender: methodId);
-      paymentControllers[methodId]?.text = discount.toStringAsFixed(2);
+      paymentControllers[methodId]?.text = Money.current.fixed(discount);
 
       // R siempre conserva su 25%; si G ya tenía un valor, se limita al saldo disponible.
-      final retireTotal = _r2(
+      final retireTotal = _round(
         paymentMethods
             .where((method) => method['isRetireDiscount'] == true)
             .map((method) => _controllerAmount(method['id'] as int))
             .fold(0.0, (sum, amount) => sum + amount),
       );
-      var globalRemaining = _r2(
+      var globalRemaining = _round(
         (totalAmount - retireTotal).clamp(0.0, totalAmount),
       );
       for (final method in paymentMethods.where(
@@ -990,11 +968,11 @@ class _OrderNewPageState extends State<OrderNewPage> {
         final globalId = method['id'] as int;
         final amount = _controllerAmount(globalId);
         if (amount > globalRemaining) {
-          paymentControllers[globalId]?.text = globalRemaining.toStringAsFixed(
-            2,
+          paymentControllers[globalId]?.text = Money.current.fixed(
+            globalRemaining,
           );
         }
-        globalRemaining = _r2(
+        globalRemaining = _round(
           (globalRemaining - _controllerAmount(globalId)).clamp(
             0.0,
             globalRemaining,
@@ -1006,7 +984,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
         for (final entry in paymentControllers.entries) {
           final method = _paymentMethod(entry.key);
           if (!_isDiscountMethod(method)) {
-            entry.value.text = '0.00';
+            entry.value.text = Money.current.fixed(0);
             _lockedPayments.remove(entry.key);
           }
         }
@@ -1021,21 +999,21 @@ class _OrderNewPageState extends State<OrderNewPage> {
   void _clearRetireDiscount(int methodId) {
     _sale.add(SaleAction.discount, tender: methodId);
     setState(() {
-      paymentControllers[methodId]?.text = '0.00';
+      paymentControllers[methodId]?.text = Money.current.fixed(0);
       _lockedPayments.remove(methodId);
     });
     _validateForm();
   }
 
   void _validateForm() {
-    final totalPayment = _r2(
+    final totalPayment = _round(
       paymentControllers.entries
           .where((entry) => !_isDiscountMethod(_paymentMethod(entry.key)))
           .map((entry) => _controllerAmount(entry.key))
           .fold(0.0, (sum, val) => sum + val),
     );
 
-    final totalCash = _r2(
+    final totalCash = _round(
       paymentControllers.entries
           .where((entry) {
             final method = paymentMethods.firstWhere(
@@ -1045,7 +1023,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
             return method['isCash'] == true;
           })
           .map(
-            (entry) => _r2(
+            (entry) => _round(
               double.tryParse((entry.value.text).replaceAll(',', '.')) ?? 0.0,
             ),
           )
@@ -1054,7 +1032,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
 
     final amount = netTotalAmount;
 
-    final overpay = _r2(totalPayment - amount);
+    final overpay = _round(totalPayment - amount);
     final hasEnoughPayment = totalPayment >= amount;
     final cashCoversOverpay = overpay <= 0 || totalCash >= overpay;
     final change = hasEnoughPayment && cashCoversOverpay && overpay > 0
@@ -1101,13 +1079,13 @@ class _OrderNewPageState extends State<OrderNewPage> {
       if (!mounted || serverProduct == null) {
         throw Exception('Product unavailable');
       }
-      final serverPrice = _r2(serverProduct['price'] ?? 0);
-      final serverListPrice = _r2(serverProduct['priceList'] ?? serverPrice);
+      final serverPrice = _round(serverProduct['price'] ?? 0);
+      final serverListPrice = _round(serverProduct['priceList'] ?? serverPrice);
       setState(() {
         for (final line in invoiceLines.where(
           (item) => item['id'] == productID,
         )) {
-          final baseline = _r2(line['catalogPriceAtAdd'] ?? line['price'] ?? 0);
+          final baseline = _round(line['catalogPriceAtAdd'] ?? line['price'] ?? 0);
           line['serverPrice'] = serverPrice;
           line['serverPriceList'] = serverListPrice;
           line['priceSyncState'] = baseline == serverPrice
@@ -1133,8 +1111,8 @@ class _OrderNewPageState extends State<OrderNewPage> {
   }
 
   void _acceptServerPrice(Map<String, dynamic> line) {
-    final serverPrice = _r2(line['serverPrice'] ?? line['price'] ?? 0);
-    final serverListPrice = _r2(line['serverPriceList'] ?? serverPrice);
+    final serverPrice = _round(line['serverPrice'] ?? line['price'] ?? 0);
+    final serverListPrice = _round(line['serverPriceList'] ?? serverPrice);
     final manual =
         line['manualPriceOverride'] == true &&
         (!POS.isPOS || POS.isModifyPrice);
@@ -1144,7 +1122,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
       line['priceList'] = serverListPrice;
       line['catalogPriceAtAdd'] = serverPrice;
       line['Discount'] = serverListPrice > 0
-          ? _r2(100 * (1 - (_r2(line['price'] ?? 0) / serverListPrice)))
+          ? _r2(100 * (1 - (_round(line['price'] ?? 0) / serverListPrice)))
           : 0.0;
       line['priceSyncState'] = 'valid';
       line['fromCache'] = false;
@@ -1328,6 +1306,11 @@ class _OrderNewPageState extends State<OrderNewPage> {
     final product = combined;
 
     if (!mounted) return;
+    // La lista de precios del cliente se conoce al cargar sus productos.
+    if (invoiceLines.isNotEmpty && _summaryTaxIncluded != _taxIncluded) {
+      _recalculateSummary();
+      _validateForm();
+    }
     setState(() {
       productOptions = product;
       isProductLoading = false;
@@ -1466,10 +1449,10 @@ class _OrderNewPageState extends State<OrderNewPage> {
           final int? selectedTaxID =
               (item['C_Tax_ID'] ?? item['tax']?['id'] ?? selectedTax?['id'])
                   as int?;
-          final double priceActual = _r2(
+          final double priceActual = _round(
             (item['price'] ?? item['Price'] ?? 0).toDouble(),
           );
-          final double priceList = _r2(
+          final double priceList = _round(
             (item['PriceList'] ?? item['priceList'] ?? item['price'] ?? 0)
                 .toDouble(),
           );
@@ -1531,16 +1514,19 @@ class _OrderNewPageState extends State<OrderNewPage> {
     });
   }
 
+  bool? _summaryTaxIncluded;
+
   void _recalculateSummary() {
+    _summaryTaxIncluded = _taxIncluded;
     double newSubtotal = 0.0;
     double newIVA = 0.0;
 
     for (var line in invoiceLines) {
-      final price = _r2(line['price'] ?? 0);
+      final price = _round(line['price'] ?? 0);
       final quantity = _r2(line['quantity'] ?? 1);
       final taxID = line['C_Tax_ID'];
 
-      final lineNet = _r2(price * quantity);
+      final lineNet = _round(price * quantity);
       newSubtotal += lineNet;
 
       final tax = taxOptions.firstWhere(
@@ -1549,14 +1535,14 @@ class _OrderNewPageState extends State<OrderNewPage> {
       );
       final taxPercent = _r2(double.tryParse('${tax['rate'] ?? '0'}') ?? 0.0);
 
-      final lineTax = _r2(lineNet * (taxPercent / 100));
+      final lineTax = _round(_math.tax(lineNet, taxPercent));
       newIVA += lineTax;
     }
 
     setState(() {
-      subtotal = _r2(newSubtotal);
-      iva = _r2(newIVA);
-      total = _r2(subtotal + getTotalTaxAmount());
+      subtotal = _round(newSubtotal);
+      iva = _round(newIVA);
+      total = _math.total(subtotal, getTotalTaxAmount());
     });
   }
 
@@ -1598,12 +1584,6 @@ class _OrderNewPageState extends State<OrderNewPage> {
     );
 
     // --- Funciones Matemáticas sin la función clamp para permitir negativos ---
-    double r2local(num v) {
-      final x = v * 100.0;
-      final adj = v >= 0 ? 1e-9 : -1e-9;
-      return ((x + adj).round()) / 100.0;
-    }
-
     // Si el precio es mayor al de lista, el descuento dará negativo
     double calcDiscount(double priceList, double priceActual) =>
         priceList <= 0 ? 0 : (100 * (1 - (priceActual / priceList)));
@@ -1633,7 +1613,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
         : calcDiscount(priceList, initialPrice);
 
     final priceController = TextEditingController(
-      text: initialPrice == 0 ? '' : initialPrice.toStringAsFixed(2),
+      text: initialPrice == 0 ? '' : Money.current.fixed(initialPrice),
     );
     final discountController = TextEditingController(
       text: initialDiscount == 0 ? '' : initialDiscount.toStringAsFixed(2),
@@ -1664,16 +1644,16 @@ class _OrderNewPageState extends State<OrderNewPage> {
         addedLine = <String, dynamic>{
           ...product,
           'quantity': qty,
-          'price': r2local(effectivePrice),
+          'price': _round(effectivePrice),
           'C_Tax_ID': selectedTaxID ?? selectedTax?['id'],
           'Description': descriptionController.text,
-          'PriceList': r2local(priceList),
-          'Discount': r2local(effectiveDiscount),
+          'PriceList': _round(priceList),
+          'Discount': _r2(effectiveDiscount),
           'catalogPriceAtAdd': product['catalogPriceAtAdd'] ?? initialPrice,
           'manualPriceOverride':
               product['manualPriceOverride'] == true ||
               (canModifyPrice &&
-                  r2local(effectivePrice) != r2local(initialPrice)),
+                  _round(effectivePrice) != _round(initialPrice)),
           'priceSyncState':
               product['priceSyncState'] ??
               (product['fromCache'] == true ? 'pending' : 'valid'),
@@ -1820,7 +1800,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                   ],
                                 ),
                                 Text(
-                                  '\$${r2local(priceList).toStringAsFixed(2)}',
+                                  Money.current.screen(_round(priceList)),
                                   style: Theme.of(context).textTheme.bodyMedium
                                       ?.copyWith(
                                         color: Theme.of(
@@ -1852,9 +1832,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                         signed: false,
                                       ),
                                   inputFormatters: [
-                                    FilteringTextInputFormatter.allow(
-                                      RegExp(r'[0-9\.,]'),
-                                    ),
+                                    amountInputFormatter(),
                                   ],
                                   onChanged: canModifyPrice
                                       ? (val) {
@@ -1900,10 +1878,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                                   val.replaceAll(',', '.'),
                                                 ) ??
                                                 0.0;
-                                            priceController.text = calcPrice(
-                                              priceList,
-                                              d,
-                                            ).toStringAsFixed(2);
+                                            priceController.text = Money.current.fixed(
+                                              calcPrice(priceList, d),
+                                            );
                                           });
                                         }
                                       : null,
@@ -2346,8 +2323,8 @@ class _OrderNewPageState extends State<OrderNewPage> {
 
     if (!mounted) return;
     final List<Map<String, dynamic>> invoiceLine = product.map((item) {
-      final double price = _r2(item['price'] ?? 0);
-      final double priceList = _r2(
+      final double price = _round(item['price'] ?? 0);
+      final double priceList = _round(
         item['PriceList'] ?? item['priceList'] ?? item['price'] ?? 0,
       );
       final double discount = _r2(
@@ -2369,7 +2346,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
       };
     }).toList();
 
-    double remainingChange = _r2(calculatedChange);
+    double remainingChange = _round(calculatedChange);
     final paymentData = paymentControllers.entries
         .where((entry) {
           if (_isDiscountMethod(_paymentMethod(entry.key))) return false;
@@ -2392,13 +2369,13 @@ class _OrderNewPageState extends State<OrderNewPage> {
           final bool isCash = (method['isCash'] == true);
 
           // Distribuir el vuelto una sola vez entre los métodos de efectivo.
-          double adjustedAmt = _r2(originalAmt);
+          double adjustedAmt = _round(originalAmt);
           if (isCash && remainingChange > 0) {
             final changeFromThisPayment = adjustedAmt < remainingChange
                 ? adjustedAmt
                 : remainingChange;
-            adjustedAmt = _r2(adjustedAmt - changeFromThisPayment);
-            remainingChange = _r2(remainingChange - changeFromThisPayment);
+            adjustedAmt = _round(adjustedAmt - changeFromThisPayment);
+            remainingChange = _round(remainingChange - changeFromThisPayment);
           }
 
           final Map<String, dynamic> data = {
@@ -2465,7 +2442,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             content: Text(
-              '\$${calculatedChange.toStringAsFixed(2)}',
+              Money.current.screen(calculatedChange),
               style: Theme.of(
                 context,
               ).textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.bold),
@@ -2602,19 +2579,19 @@ class _OrderNewPageState extends State<OrderNewPage> {
       final rate = (tax['rate'] ?? 0).toDouble();
       final name = tax['name'] ?? AppLocale.noTax.getString(context);
 
-      final taxAmount = price * quantity * (rate / 100);
+      final taxAmount = _math.tax(price * quantity, rate);
       groupedTaxes['$name (${rate.toStringAsFixed(2)}%)'] =
           (groupedTaxes['$name (${rate.toStringAsFixed(2)}%)'] ?? 0) +
           taxAmount;
     }
 
-    groupedTaxes.updateAll((_, amount) => _r2(amount));
+    groupedTaxes.updateAll((_, amount) => _round(amount));
     return groupedTaxes;
   }
 
   double getTotalTaxAmount() {
     final taxes = getGroupedTaxTotals();
-    return _r2(taxes.values.fold(0.0, (sum, amount) => sum + amount));
+    return _round(taxes.values.fold(0.0, (sum, amount) => sum + amount));
   }
 
   @override
@@ -3443,13 +3420,13 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                                           item['tax']?['id'] ??
                                                           selectedTax?['id'])
                                                       as int?;
-                                              final double priceActual = _r2(
+                                              final double priceActual = _round(
                                                 (item['price'] ??
                                                         item['Price'] ??
                                                         0)
                                                     .toDouble(),
                                               );
-                                              final double priceList = _r2(
+                                              final double priceList = _round(
                                                 (item['PriceList'] ??
                                                         item['priceList'] ??
                                                         item['price'] ??
@@ -3459,7 +3436,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                               final double discount =
                                                   priceList > 0
                                                   ? _r2(
-                                                      100 *
+                                                          100 *
                                                           (1 -
                                                               (priceActual /
                                                                   priceList)),
@@ -3578,7 +3555,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                                 ),
                                               ),
                                               Text(
-                                                '\$${item['price'] ?? '0.00'}',
+                                                Money.current.screen(item['price']),
                                                 style: Theme.of(context)
                                                     .textTheme
                                                     .bodyMedium
@@ -3652,10 +3629,10 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                               );
                                         final lineQty =
                                             (line['quantity'] ?? 1) as num;
-                                        final linePrice = _r2(
+                                        final linePrice = _round(
                                           (line['price'] ?? 0) as num,
                                         );
-                                        final lineSubtotal = _r2(
+                                        final lineSubtotal = _round(
                                           lineQty * linePrice,
                                         );
                                         final priceChanged =
@@ -3686,7 +3663,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                                   children: [
                                                     Flexible(
                                                       child: Text(
-                                                        '${AppLocale.serverPriceChanged.getString(context)}: \$${_r2(line['serverPrice'] ?? 0).toStringAsFixed(2)}',
+                                                        '${AppLocale.serverPriceChanged.getString(context)}: ${Money.current.screen(_round(line['serverPrice'] ?? 0))}',
                                                         style: TextStyle(
                                                           color: Theme.of(context)
                                                               .colorScheme
@@ -3766,7 +3743,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                                         ).textTheme.labelSmall,
                                                       ),
                                                     Text(
-                                                      '$lineQty x \$${linePrice.toStringAsFixed(2)} = \$${lineSubtotal.toStringAsFixed(2)} + $taxRate',
+                                                      '$lineQty x ${Money.current.screen(linePrice)} = ${Money.current.screen(lineSubtotal)} ${_taxIncluded ? '($taxRate incl.)' : '+ $taxRate'}',
                                                       style: Theme.of(
                                                         context,
                                                       ).textTheme.bodySmall,
@@ -3928,7 +3905,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                                           (a, b) => a + b,
                                                         );
 
-                                                    final remaining = _r2(
+                                                    final remaining = _round(
                                                       (netTotalAmount -
                                                               currentSum)
                                                           .clamp(
@@ -3938,13 +3915,13 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                                     );
                                                     _sale.add(SaleAction.payment, tender: method['id']);
                                                     paymentControllers[method['id']]
-                                                        ?.text = remaining
-                                                        .toStringAsFixed(2);
+                                                        ?.text = Money.current
+                                                        .fixed(remaining);
                                                     _validateForm();
                                                   },
                                                 ),
                                               if (_isDiscountMethod(method) &&
-                                                  _r2(
+                                                  _round(
                                                         double.tryParse(
                                                               paymentControllers[method['id']]
                                                                       ?.text
@@ -4133,7 +4110,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                                 bottom: 4,
                                               ),
                                               child: Text(
-                                                'Vuelto: \$${calculatedChange.toStringAsFixed(2)}',
+                                                'Vuelto: ${Money.current.screen(calculatedChange)}',
                                                 style: Theme.of(context)
                                                     .textTheme
                                                     .bodyMedium
@@ -4194,7 +4171,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                             Text(
-                              '\$${listSubtotal.toStringAsFixed(2)}',
+                              Money.current.screen(listSubtotal),
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           ],
@@ -4208,7 +4185,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                             Text(
-                              '-\$${lineDiscountTotal.toStringAsFixed(2)}',
+                              '-${Money.current.screen(lineDiscountTotal)}',
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           ],
@@ -4223,7 +4200,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                           Text(
-                            '\$${subtotal.toStringAsFixed(2)}',
+                            Money.current.screen(displaySubtotal),
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],
@@ -4253,7 +4230,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                         ).textTheme.bodyMedium,
                                       ),
                                       Text(
-                                        '\$${entry.value.toStringAsFixed(2)}',
+                                        Money.current.screen(entry.value),
                                         style: Theme.of(
                                           context,
                                         ).textTheme.bodyMedium,
@@ -4271,7 +4248,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                       ?.copyWith(fontWeight: FontWeight.bold),
                                 ),
                                 Text(
-                                  '\$${getTotalTaxAmount().toStringAsFixed(2)}',
+                                  Money.current.screen(getTotalTaxAmount()),
                                   style: Theme.of(context).textTheme.bodyMedium
                                       ?.copyWith(fontWeight: FontWeight.bold),
                                 ),
@@ -4292,7 +4269,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                       ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           Text(
-                            '\$${totalAmount.toStringAsFixed(2)}',
+                            Money.current.screen(totalAmount),
                             style: specialDiscountSummary.isEmpty
                                 ? Theme.of(context).textTheme.titleLarge
                                 : Theme.of(context).textTheme.bodyMedium
@@ -4319,7 +4296,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                   ),
                                 ),
                                 Text(
-                                  '-\$${(discount['Amount'] as double).toStringAsFixed(2)}',
+                                  '-${Money.current.screen(discount['Amount'] as double)}',
                                   style: Theme.of(context).textTheme.bodyMedium,
                                 ),
                               ],
@@ -4335,7 +4312,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                             Text(
-                              '\$${netTotalAmount.toStringAsFixed(2)}',
+                              Money.current.screen(netTotalAmount),
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                           ],

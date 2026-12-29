@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 import 'package:primware/country/country_module.dart';
+import 'package:primware/country/money.dart';
 import 'dart:async';
 import 'package:primware/views/Auth/config_view.dart';
 import 'package:primware/views/Auth/auth_funtions.dart';
@@ -235,6 +236,7 @@ class _MenuDrawerState extends State<MenuDrawer> {
     // Limpiar datos POS
     POS.priceListID = null;
     POS.priceListVersionID = null;
+    Money.reset();
     POS.bankAccountID = null;
     POS.cPaymentTermID = null;
     POS.docTypeID = null;

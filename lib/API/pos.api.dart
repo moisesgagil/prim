@@ -1,5 +1,9 @@
 import 'dart:typed_data';
 
+import '../country/country_module.dart';
+import 'endpoint.dart';
+import 'token.api.dart';
+
 class POS {
   static int? cPosID;
   static int? priceListID;
@@ -21,7 +25,19 @@ class POS {
 
   static int? templatePartnerID;
   static String? templatePartnerName;
-  static String? currencySymbol = '\$';
+
+  /// Listas de precios ya consultadas, por servidor, cliente e ID.
+  static final Map<String, PriceListInfo> _priceLists = {};
+  static String _priceListKey(int? id) => '${Base.baseURL ?? ''}|${Token.client ?? 0}|$id';
+  static PriceListInfo? priceList(int? id) => _priceLists[_priceListKey(id)];
+  static void savePriceList(int id, Map<String, dynamic> record) =>
+      _priceLists[_priceListKey(id)] = PriceListInfo.fromRecord(record);
+
+  /// `IsTaxIncluded` de la lista con la que se vende: con terminal siempre es la del POS.
+  static bool isTaxIncluded(int? partnerPriceListID) =>
+      CountryModule.current.moneyFromPriceList &&
+      ((priceList(isPOS ? priceListID : partnerPriceListID ?? priceListID))?.taxIncluded ?? false);
+
   static bool isPOS = false;
   static bool isModifyPrice = false;
 
@@ -32,6 +48,26 @@ class POS {
   ];
 
   static Map<dynamic, dynamic> principalTaxs = {};
+}
+
+/// Datos de `M_PriceList` que afectan los montos de la venta.
+class PriceListInfo {
+  const PriceListInfo({this.currencyId, this.isoCode, this.pricePrecision, this.taxIncluded = false});
+
+  factory PriceListInfo.fromRecord(Map<String, dynamic> record) {
+    final currency = record['C_Currency_ID'];
+    return PriceListInfo(
+      currencyId: currency is Map ? (currency['id'] as num?)?.toInt() : null,
+      isoCode: currency is Map ? currency['identifier']?.toString() : null,
+      pricePrecision: (record['PricePrecision'] as num?)?.toInt(),
+      taxIncluded: record['IsTaxIncluded'] == true,
+    );
+  }
+
+  final int? currencyId;
+  final String? isoCode;
+  final int? pricePrecision;
+  final bool taxIncluded;
 }
 
 class Yappy {

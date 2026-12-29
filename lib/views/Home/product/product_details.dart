@@ -1,3 +1,4 @@
+import 'package:primware/country/money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:primware/shared/custom_container.dart';
@@ -52,7 +53,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     nameController.text = widget.product['name'] ?? '';
     skuController.text = widget.product['sku'] ?? '';
     upcController.text = widget.product['upc'] ?? '';
-    priceController.text = widget.product['price']?.toString() ?? '';
+    priceController.text = Money.current.editable(widget.product['price']);
 
     selectedCategoryID = widget.product['category'];
     selectedTaxID = widget.product['C_TaxCategory_ID'];

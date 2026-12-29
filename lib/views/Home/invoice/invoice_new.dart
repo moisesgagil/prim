@@ -1,3 +1,4 @@
+import 'package:primware/country/money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localization/flutter_localization.dart';
@@ -13,6 +14,7 @@ import 'package:primware/shared/custom_searchfield.dart';
 import 'package:primware/shared/custom_spacer.dart';
 import 'package:primware/shared/custom_textfield.dart';
 import 'package:primware/shared/footer.dart';
+import 'package:primware/shared/formater.dart';
 import 'package:primware/shared/logo_pill.dart';
 import 'package:primware/shared/toast_message.dart';
 import 'package:primware/views/Home/order/order_funtions.dart';
@@ -533,7 +535,7 @@ class _InvoicePaymentPageState extends State<InvoicePaymentPage> {
                             ),
                           Text(
                             '${AppLocale.outstandingDebt.getString(context)}: '
-                            '\$${_money(invoice['outstandingDebt']).toStringAsFixed(2)}',
+                            '${Money.current.screen(_money(invoice['outstandingDebt']))}',
                           ),
                         ],
                       ),
@@ -575,7 +577,7 @@ class _InvoicePaymentPageState extends State<InvoicePaymentPage> {
                         texto: method['name']?.toString(),
                         readOnly: _processingPayments,
                         inputType: const TextInputType.numberWithOptions(decimal: true),
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9\.,]'))],
+                        inputFormatters: [amountInputFormatter()],
                         onChanged: (_) => setState(() {}),
                       ),
                     ),
@@ -591,7 +593,7 @@ class _InvoicePaymentPageState extends State<InvoicePaymentPage> {
                                   .map((entry) => _money(entry.value.text));
                               final remaining = calculateRemainingInvoicePayment(_allocatedValue, otherAmounts);
                               final controller = _paymentControllers[methodId];
-                              controller?.text = remaining.toStringAsFixed(2);
+                              controller?.text = Money.current.fixed(remaining);
                               if (controller != null) {
                                 controller.selection = TextSelection.collapsed(offset: controller.text.length);
                               }
@@ -635,10 +637,10 @@ class _InvoicePaymentPageState extends State<InvoicePaymentPage> {
             const Divider(height: 28),
           ],
           _InfoRow(label: AppLocale.selectedInvoices.getString(context), value: '${_selectedInvoices.length}'),
-          _InfoRow(label: AppLocale.selectedInvoiceValue.getString(context), value: '\$${_selectedValue.toStringAsFixed(2)}'),
-          _InfoRow(label: AppLocale.allocatedPayment.getString(context), value: '\$${_allocatedValue.toStringAsFixed(2)}'),
-          _InfoRow(label: AppLocale.paymentMethodTotal.getString(context), value: '\$${_paymentValue.toStringAsFixed(2)}'),
-          _InfoRow(label: AppLocale.paymentDifference.getString(context), value: '\$${difference.toStringAsFixed(2)}', emphasized: true),
+          _InfoRow(label: AppLocale.selectedInvoiceValue.getString(context), value: Money.current.screen(_selectedValue)),
+          _InfoRow(label: AppLocale.allocatedPayment.getString(context), value: Money.current.screen(_allocatedValue)),
+          _InfoRow(label: AppLocale.paymentMethodTotal.getString(context), value: Money.current.screen(_paymentValue)),
+          _InfoRow(label: AppLocale.paymentDifference.getString(context), value: Money.current.screen(difference), emphasized: true),
           const SizedBox(height: CustomSpacer.medium),
           _PaymentStatusBlock(
             totalPaid: _historicalPaidValue,
@@ -692,7 +694,7 @@ class _InvoicePaymentDialogState extends State<_InvoicePaymentDialog> {
   @override
   void initState() {
     super.initState();
-    _amountController = TextEditingController(text: widget.initialAmount?.toStringAsFixed(2) ?? '');
+    _amountController = TextEditingController(text: widget.initialAmount == null ? '' : Money.current.fixed(widget.initialAmount!));
   }
 
   @override
@@ -750,7 +752,7 @@ class _InvoicePaymentDialogState extends State<_InvoicePaymentDialog> {
                 ),
                 child: Column(
                   children: [
-                    _InfoRow(label: AppLocale.invoiceValue.getString(context), value: '\$${total.toStringAsFixed(2)}', emphasized: true),
+                    _InfoRow(label: AppLocale.invoiceValue.getString(context), value: Money.current.screen(total), emphasized: true),
                     _PaymentStatusBlock(
                       totalPaid: paid,
                       outstandingDebt: debt,
@@ -776,15 +778,15 @@ class _InvoicePaymentDialogState extends State<_InvoicePaymentDialog> {
                 controller: _amountController,
                 autofocus: true,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9\.,]'))],
+                inputFormatters: [amountInputFormatter()],
                 onChanged: (_) {
                   if (_errorText != null) setState(() => _errorText = null);
                 },
                 onSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
                   labelText: AppLocale.amountToPayInvoice.getString(context),
-                  prefixText: '\$ ',
-                  helperText: '${AppLocale.outstandingDebt.getString(context)}: \$${debt.toStringAsFixed(2)}',
+                  prefixText: '${Money.current.screenSymbol} ',
+                  helperText: '${AppLocale.outstandingDebt.getString(context)}: ${Money.current.screen(debt)}',
                   helperStyle: TextStyle(color: colors.error, fontWeight: FontWeight.w600),
                   errorText: _errorText,
                   border: const OutlineInputBorder(),
@@ -875,8 +877,8 @@ class _InvoiceLinesTable extends StatelessWidget {
                   children: [
                     _cell(context, (line['productName'] ?? 'Producto').toString(), emphasized: true),
                     _cell(context, quantity.toStringAsFixed(2), align: TextAlign.right),
-                    _cell(context, '\$${price.toStringAsFixed(2)}', align: TextAlign.right),
-                    _cell(context, '\$${(quantity * price).toStringAsFixed(2)}', align: TextAlign.right, emphasized: true),
+                    _cell(context, Money.current.screen(price), align: TextAlign.right),
+                    _cell(context, Money.current.screen(quantity * price), align: TextAlign.right, emphasized: true),
                   ],
                 );
               }),
@@ -925,10 +927,10 @@ class _SelectedInvoiceCard extends StatelessWidget {
                 ),
               ],
             ),
-            _InfoRow(label: AppLocale.invoiceValue.getString(context), value: '\$${_money(invoice['grandTotal']).toStringAsFixed(2)}'),
+            _InfoRow(label: AppLocale.invoiceValue.getString(context), value: Money.current.screen(_money(invoice['grandTotal']))),
             _InfoRow(
               label: AppLocale.amountToPayInvoice.getString(context),
-              value: '\$${_money(invoice['amountToPay']).toStringAsFixed(2)}',
+              value: Money.current.screen(_money(invoice['amountToPay'])),
               emphasized: true,
             ),
             const SizedBox(height: 8),
@@ -964,7 +966,7 @@ class _PaymentStatusBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        _InfoRow(label: AppLocale.totalPaid.getString(context), value: '\$${totalPaid.toStringAsFixed(2)}'),
+        _InfoRow(label: AppLocale.totalPaid.getString(context), value: Money.current.screen(totalPaid)),
         if (highlightOutstanding)
           Container(
             margin: const EdgeInsets.only(top: 8),
@@ -987,7 +989,7 @@ class _PaymentStatusBlock extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '\$${outstandingDebt.toStringAsFixed(2)}',
+                  Money.current.screen(outstandingDebt),
                   style: Theme.of(
                     context,
                   ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.error),
@@ -998,7 +1000,7 @@ class _PaymentStatusBlock extends StatelessWidget {
         else
           _InfoRow(
             label: AppLocale.outstandingDebt.getString(context),
-            value: '\$${outstandingDebt.toStringAsFixed(2)}',
+            value: Money.current.screen(outstandingDebt),
             emphasized: true,
             color: Theme.of(context).colorScheme.error,
           ),

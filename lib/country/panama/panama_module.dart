@@ -6,6 +6,7 @@ import '../../API/pos.api.dart';
 import '../../localization/app_locale.dart';
 import '../../shared/custom_textfield.dart';
 import '../country_module.dart';
+import '../money.dart';
 import 'fe_api.dart';
 import 'fe_order_panel.dart';
 import 'fe_session.dart';
@@ -22,6 +23,14 @@ class PanamaModule extends CountryModule {
 
   @override
   void resetSession() => FESession.reset();
+
+  /// Panamá calcula igual que en `LPA`: 2 decimales e impuesto aparte, sin consultar la moneda.
+  @override
+  bool get moneyFromPriceList => false;
+
+  @override
+  MoneyStyle moneyStyle(String? isoCode) =>
+      const MoneyStyle(screenSymbol: '\$', printSymbol: 'B/.', decimals: 2, plainPrints: true);
 
   @override
   List<String> get docTypeColumns => const ['FE_tipoDocumento'];

@@ -1,4 +1,4 @@
-import 'package:primware/shared/format_amount.dart';
+import 'package:primware/country/money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 
@@ -722,7 +722,7 @@ class OrderDetailPage extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    "${qty.toStringAsFixed(qty % 1 == 0 ? 0 : 2)} x \$${formatAmount(price)}",
+                                    "${qty.toStringAsFixed(qty % 1 == 0 ? 0 : 2)} x ${Money.current.screen(price)}",
                                     style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
                                   ),
                                   if (discountPct > 0.0)
@@ -739,7 +739,7 @@ class OrderDetailPage extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text(
-                                    "\$${formatAmount(total)}",
+                                    Money.current.screen(total),
                                     style: TextStyle(fontWeight: FontWeight.bold, color: textColor),
                                   ),
                                   const SizedBox(height: 4),
@@ -781,7 +781,7 @@ class OrderDetailPage extends StatelessWidget {
                             children: [
                               Text(tenderName, style: TextStyle(color: textColor)),
                               Text(
-                                "\$${formatAmount(payAmt)}",
+                                Money.current.screen(payAmt),
                                 style: TextStyle(color: textColor, fontWeight: FontWeight.w500),
                               ),
                             ],
@@ -866,7 +866,7 @@ class OrderDetailPage extends StatelessWidget {
 
           taxSummary.putIfAbsent(taxKey, () => {"net": 0.0, "tax": 0.0, "total": 0.0});
 
-          final double taxAmount = double.parse((lineNetAmt * (taxRate / 100)).toStringAsFixed(2));
+          final double taxAmount = double.parse(Money.current.fixed(lineNetAmt * (taxRate / 100)));
           taxSummary[taxKey]!["net"] = taxSummary[taxKey]!["net"]! + lineNetAmt;
           taxSummary[taxKey]!["tax"] = taxSummary[taxKey]!["tax"]! + taxAmount;
           taxSummary[taxKey]!["total"] = taxSummary[taxKey]!["total"]! + lineNetAmt + taxAmount;
@@ -957,7 +957,7 @@ class OrderDetailPage extends StatelessWidget {
           children: [
             Text(AppLocale.grossTotal.getString(context), style: TextStyle(color: Colors.grey.shade600)),
             Text(
-              "\$${formatAmount(totalNeto)}",
+              Money.current.screen(totalNeto),
               style: TextStyle(color: textColor, fontWeight: FontWeight.w500),
             ),
           ],
@@ -971,7 +971,7 @@ class OrderDetailPage extends StatelessWidget {
               children: [
                 Text(entry.key, style: TextStyle(color: Colors.grey.shade600)),
                 Text(
-                  "\$${formatAmount(entry.value['tax']!)}",
+                  Money.current.screen(entry.value['tax']!),
                   style: TextStyle(color: textColor, fontWeight: FontWeight.w500),
                 ),
               ],
@@ -984,7 +984,7 @@ class OrderDetailPage extends StatelessWidget {
             children: [
               Text(AppLocale.taxTotal.getString(context), style: TextStyle(color: Colors.grey.shade600)),
               Text(
-                "\$${formatAmount(totalImpuesto)}",
+                Money.current.screen(totalImpuesto),
                 style: TextStyle(color: textColor, fontWeight: FontWeight.w500),
               ),
             ],
@@ -1005,7 +1005,7 @@ class OrderDetailPage extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xff494371)),
               ),
               Text(
-                "\$${formatAmount(grandTotal)}",
+                Money.current.screen(grandTotal),
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 22, color: Color(0xff494371)),
               ),
             ],

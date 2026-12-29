@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:primware/country/money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 
@@ -738,7 +739,7 @@ class _ProductSelectionPopupState extends State<ProductSelectionPopup> with Sing
                   children: [
                     Expanded(
                       child: Text(
-                        '\$${product['price'] ?? '0.00'}',
+                        Money.current.screen(product['price']),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(color: colors.primary, fontWeight: FontWeight.w900),

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:primware/country/money.dart';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 import 'package:primware/API/pos.api.dart';
@@ -14,7 +15,7 @@ class InvoicePaymentDetailsPage extends StatelessWidget {
 
   final InvoicePaymentReceipt receipt;
 
-  String _money(num value) => 'B/.${value.toStringAsFixed(2)}';
+  String _money(num value) => Money.current.printedPlain(value);
 
   Future<Uint8List> _pdf() => POS.isPOS
       ? generateInvoicePaymentPOSTicket(receipt)

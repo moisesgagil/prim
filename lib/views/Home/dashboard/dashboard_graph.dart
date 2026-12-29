@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:primware/country/money.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:flutter_localization/flutter_localization.dart';
@@ -207,7 +208,6 @@ class _GraphicBarMetricCardState extends State<GraphicBarMetricCard> {
     final primaryColor = Theme.of(context).colorScheme.primary;
     final secondaryColor = Theme.of(context).colorScheme.secondary;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final totalFmt = NumberFormat('#,##0.00', 'en_US');
 
     final entries = rawChartData.entries.toList();
     final double maxY = rawChartData.isEmpty
@@ -317,7 +317,7 @@ class _GraphicBarMetricCardState extends State<GraphicBarMetricCard> {
                       FadeTransition(opacity: animation, child: child),
                   child: Text(
                     key: ValueKey(_totalValue()),
-                    '${AppLocale.total.getString(context)}: ${POS.currencySymbol} ${totalFmt.format(_totalValue())}',
+                    '${AppLocale.total.getString(context)}: ${Money.current.screen(_totalValue())}',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
@@ -513,7 +513,7 @@ class _GraphicBarMetricCardState extends State<GraphicBarMetricCard> {
                                                   children: <TextSpan>[
                                                     TextSpan(
                                                       text:
-                                                          '${POS.currencySymbol} ${totalFmt.format(entries[group.x].value)}',
+                                                          Money.current.screen(entries[group.x].value),
                                                       style: Theme.of(context)
                                                           .textTheme
                                                           .bodyMedium
@@ -823,7 +823,6 @@ class _GraphicPieMetricCardState extends State<GraphicPieMetricCard> {
       Colors.pinkAccent,
       Colors.indigoAccent,
     ];
-    final totalFmt = NumberFormat('#,##0.00', 'en_US');
 
     return GestureDetector(
       onHorizontalDragEnd: (details) {
@@ -928,7 +927,7 @@ class _GraphicPieMetricCardState extends State<GraphicPieMetricCard> {
                       FadeTransition(opacity: animation, child: child),
                   child: Text(
                     key: ValueKey(_totalValue()),
-                    '${AppLocale.total.getString(context)}: ${POS.currencySymbol} ${totalFmt.format(_totalValue())}',
+                    '${AppLocale.total.getString(context)}: ${Money.current.screen(_totalValue())}',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
@@ -1187,7 +1186,7 @@ class _GraphicPieMetricCardState extends State<GraphicPieMetricCard> {
                                                   FittedBox(
                                                     fit: BoxFit.scaleDown,
                                                     child: Text(
-                                                      '${POS.currencySymbol}${totalFmt.format(value)}',
+                                                      Money.current.screen(value),
                                                       style: Theme.of(context)
                                                           .textTheme
                                                           .titleLarge

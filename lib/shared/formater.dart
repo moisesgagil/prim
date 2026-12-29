@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 
+import '../country/money.dart';
+
 class CurrencyTextFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
@@ -68,7 +70,9 @@ class NumericTextFormatter extends TextInputFormatter {
 }
 
 class NumericTextFormatterWithDecimal extends TextInputFormatter {
-  final RegExp _regex = RegExp(r'^\d*\.?\d{0,2}$');
+  final RegExp _regex = Money.current.decimals > 0
+      ? RegExp('^\\d*\\.?\\d{0,${Money.current.decimals}}\$')
+      : RegExp(r'^\d*$');
 
   @override
   TextEditingValue formatEditUpdate(
@@ -79,6 +83,10 @@ class NumericTextFormatterWithDecimal extends TextInputFormatter {
     return oldValue;
   }
 }
+
+/// Dígitos y separador decimal; sin separador si la moneda no usa decimales.
+TextInputFormatter amountInputFormatter() =>
+    FilteringTextInputFormatter.allow(RegExp(Money.current.decimals > 0 ? r'[0-9\.,]' : r'[0-9]'));
 
 class UpperCaseTextFormatter extends TextInputFormatter {
   @override
