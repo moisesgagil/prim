@@ -7,13 +7,13 @@ import 'package:http/http.dart' as http;
 
 import '../../../API/endpoint.dart';
 import '../../../API/token.api.dart';
+import '../../../country/country_module.dart';
 import '../../Auth/auth_funtions.dart';
 import '../product/product_cache_file_size.dart';
 import '../../../shared/local_cache_storage.dart';
 
 const int bPartnerPageSize = 100;
-const String _bPartnerSelect =
-    'C_BPartner_ID,Name,TaxID,dv,M_PriceList_ID,TipoClienteFE,LCO_TaxIdType_ID,C_BP_Group_ID';
+String get _bPartnerSelect => CountryModule.current.partnerSelect;
 const String _bPartnerExpand =
     'AD_User(\$select=AD_User_ID,Name,EMail),'
     'C_BPartner_Location(\$select=C_BPartner_Location_ID,Name,C_Location_ID;'
@@ -245,9 +245,8 @@ class BPartnerRepository extends ChangeNotifier {
       'id': _asInt(record['id'] ?? record['C_BPartner_ID']),
       'name': record['Name'] ?? '',
       'TaxID': record['TaxID'],
-      'dv': record['dv'],
       'M_PriceList_ID': _asInt(record['M_PriceList_ID']),
-      'TipoClienteFE': _referenceValue(record['TipoClienteFE']),
+      ...CountryModule.current.partnerFields(record),
       'LCO_TaxIdType_ID': _asInt(record['LCO_TaxIdType_ID']),
       'LCO_TaxIdTypeName': _referenceName(record['LCO_TaxIdType_ID']),
       'C_BP_Group_ID': _asInt(record['C_BP_Group_ID']),
@@ -279,7 +278,6 @@ class BPartnerRepository extends ChangeNotifier {
     return int.tryParse(value?.toString() ?? '');
   }
 
-  static dynamic _referenceValue(dynamic value) => value is Map ? value['id'] : value;
   static String? _referenceName(dynamic value) =>
       value is Map ? (value['identifier'] ?? value['Name'] ?? value['name'])?.toString() : null;
 }

@@ -1,4 +1,4 @@
-import 'package:primware/API/fe.api.dart';
+import 'package:primware/country/country_module.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:primware/API/endpoint.dart';
@@ -398,18 +398,10 @@ class _DebugPageState extends State<DebugPage> {
                           title: AppLocale.printingParameters.getString(context),
                           icon: Icons.print_outlined,
                           children: [
-                            _buildInfoRow('hasFEConfig', FESession.hasFEConfig.toString()),
-                            _buildInfoRow('FE_PAC_Config_ID', _value(FESession.configId)),
-                            _buildInfoRow('FE AD_Org_ID', _value(FESession.organizationId)),
-                            _buildInfoRow('FE_PAC_ID', _value(FESession.pacId)),
-                            _buildInfoRow('FE_LegalName', _value(FESession.legalName)),
-                            _buildInfoRow('PAC TaxID', _value(FESession.taxId)),
-                            _buildInfoRow('FE_Resolution', _value(FESession.resolution)),
-                            _buildInfoRow('FE_ResolutionDate', _value(FESession.resolutionDate)),
+                            for (final (label, value) in CountryModule.current.sessionDebugRows()) _buildInfoRow(label, _value(value)),
                             _buildInfoRow(AppLocale.printerName.getString(context), _value(POSPrinter.headerName)),
                             _buildInfoRow(AppLocale.printerAddress.getString(context), _value(POSPrinter.headerAddress)),
-                            _buildInfoRow(AppLocale.printerTaxId.getString(context), _value(POSPrinter.headerTaxID)),
-                            _buildInfoRow(AppLocale.printerDv.getString(context), _value(POSPrinter.headerDV)),
+                            for (final (label, value) in CountryModule.current.issuerDebugRows(context)) _buildInfoRow(label, _value(value)),
                             _buildInfoRow(AppLocale.printerPhone.getString(context), _value(POSPrinter.headerPhone)),
                             _buildInfoRow(AppLocale.printerEmail.getString(context), _value(POSPrinter.headerEmail)),
                           ],

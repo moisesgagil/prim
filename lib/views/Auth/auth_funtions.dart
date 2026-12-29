@@ -1,6 +1,6 @@
 // ignore_for_file: unused_local_variable, unused_element, deprecated_member_use, use_build_context_synchronously, avoid_print, depend_on_referenced_packages
 
-import 'package:primware/API/fe.api.dart';
+import 'package:primware/country/country_module.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,7 +15,7 @@ import '../../API/user.api.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 Future<void> handle401(BuildContext context) async {
-  FESession.reset();
+  CountryModule.current.resetSession();
   Token.auth = null;
   Token.adOrgInfoUU = null;
   POS.bankAccountID = null;
@@ -201,7 +201,7 @@ Future<bool> usuarioAuth({required BuildContext context, bool forceNewToken = fa
       UserData.id = json.decode(response.body)["userId"];
       await _saveLastTokenGeneratedAt();
       bool success = await _loadUserData(context);
-      await loadFESession();
+      await CountryModule.current.onAuthenticated();
       await _loadPOSData(context);
       await _loadPOSPrinterData();
       await _loadChartIDs();
@@ -271,7 +271,7 @@ Future<bool> _loadPOSPrinterData() async {
           '${record['C_Location_ID']?['Address1'] ?? ''}${record['C_Location_ID']?['Address2'] != null ? ', ${record['C_Location_ID']?['Address2']}' : ''}${record['C_Location_ID']?['Address3'] != null ? ', ${record['C_Location_ID']?['Address3']}' : ''}${record['C_Location_ID']?['Address4'] != null ? ', ${record['C_Location_ID']?['Address4']}' : ''}';
       POSPrinter.headerPhone = record['Phone2']?.toString() ?? record['Phone']?.toString();
       POSPrinter.headerTaxID = record['TaxID'];
-      POSPrinter.headerDV = record['dv'];
+      CountryModule.current.readIssuer(record);
       POSPrinter.headerEmail = record['EMail'];
 
       if (record['Logo_ID'] != null) {
@@ -421,11 +421,11 @@ Future<void> _loadPOSData(BuildContext context) async {
       POS.priceListID = posData['M_PriceList_ID']?['id'];
       POS.docTypeID = posData['C_DocType_ID']?['id'];
       POS.docTypeName = posData['C_DocType_ID']?['Name'];
-      POS.docTypeFEName = posData['C_DocType_ID']?['FE_tipoDocumento']?['identifier'];
+      POS.docTypeFEName = CountryModule.current.docTypeFiscalName(posData['C_DocType_ID']);
       POS.docSubType = posData['C_DocType_ID']?['DocSubTypeSO']?['id'];
       POS.docTypeRefundID = posData['C_DocTypeRefund_ID']?['id'];
       POS.docTypeRefundName = posData['C_DocTypeRefund_ID']?['Name'];
-      POS.docTypeRefundFEName = posData['C_DocTypeRefund_ID']?['FE_tipoDocumento']?['identifier'];
+      POS.docTypeRefundFEName = CountryModule.current.docTypeFiscalName(posData['C_DocTypeRefund_ID']);
       POS.docSubTypeRefund = posData['C_DocTypeRefund_ID']?['DocSubTypeSO']?['id'];
       POS.templatePartnerID = posData['C_BPartnerCashTrx_ID']?['id'];
       POS.templatePartnerName = posData['C_BPartnerCashTrx_ID']?['identifier'];
@@ -461,14 +461,14 @@ Future<void> _loadPOSData(BuildContext context) async {
             'id': POS.docTypeID.toString(),
             'name': POS.docTypeName ?? '',
             'DocSubTypeSO': POS.docSubType ?? '',
-            'FE_tipoDocumento': POS.docTypeFEName,
+            ...CountryModule.current.docTypeFields(posData['C_DocType_ID']),
           },
         if (POS.docTypeRefundID != null)
           {
             'id': POS.docTypeRefundID.toString(),
             'name': POS.docTypeRefundName ?? '',
             'DocSubTypeSO': POS.docSubTypeRefund ?? '',
-            'FE_tipoDocumento': POS.docTypeRefundFEName,
+            ...CountryModule.current.docTypeFields(posData['C_DocTypeRefund_ID']),
           },
       ];
     } else {
@@ -633,7 +633,7 @@ Future<int?> _getcPaymentTermID() async {
 Future<int?> _getCDocTypeComplete() async {
   try {
     final response = await get(
-      Uri.parse('${EndPoints.cDocType}?\$filter=DocBaseType eq \'SOO\'&\$orderby=Name&\$select=Name,DocSubTypeSO,FE_tipoDocumento'),
+      Uri.parse('${EndPoints.cDocType}?\$filter=DocBaseType eq \'SOO\'&\$orderby=Name&\$select=${['Name', 'DocSubTypeSO', ...CountryModule.current.docTypeColumns].join(',')}'),
       headers: {'Content-Type': 'application/json', 'Authorization': Token.auth!},
     );
 
@@ -645,7 +645,7 @@ Future<int?> _getCDocTypeComplete() async {
             'id': r['id'].toString(),
             'name': r['Name'] ?? '',
             'DocSubTypeSO': r['DocSubTypeSO']?['id'] ?? '',
-            'FE_tipoDocumento': r['FE_tipoDocumento']?['identifier'],
+            ...CountryModule.current.docTypeFields(r),
           })
           .toList();
     } else {

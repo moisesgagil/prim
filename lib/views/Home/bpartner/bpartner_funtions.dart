@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart';
 import '../../../API/endpoint.dart';
 import '../../../API/token.api.dart';
+import '../../../country/country_module.dart';
 import '../../Auth/auth_funtions.dart';
 import 'bpartner_repository.dart';
 
-Future<Map<String, dynamic>> postBPartner({required String name, required String location, String? email, required int cTaxTypeID, required int cBPartnerGroupID, String? taxID, String? dv, required String customerType, required BuildContext context}) async {
+Future<Map<String, dynamic>> postBPartner({required String name, required String location, String? email, required int cTaxTypeID, required int cBPartnerGroupID, String? taxID, String? dv, String? customerType, required BuildContext context}) async {
   try {
     await usuarioAuth(context: context);
 
@@ -34,11 +35,10 @@ Future<Map<String, dynamic>> postBPartner({required String name, required String
     final Map<String, dynamic> partnerData = {
       "Name": name,
       if (taxID != null && taxID.isNotEmpty) "TaxID": taxID,
-      if (dv != null && dv.isNotEmpty) "dv": dv,
+      ...CountryModule.current.partnerPayload(dv: dv, customerType: customerType),
       "IsCustomer": true,
       "LCO_TaxIdType_ID": cTaxTypeID,
       "C_BP_Group_ID": cBPartnerGroupID,
-      "TipoClienteFE": customerType,
       "AD_User": [
         {"Name": name, if (email != null && email.isNotEmpty) "EMail": email, "IsBillTo": true},
       ],
@@ -152,7 +152,7 @@ Future<List<Map<String, dynamic>>?> getCBPGroup(BuildContext context) async {
   return null;
 }
 
-Future<Map<String, dynamic>> putBPartner({required int id, required String name, required String location, String? taxID, String? dv, required int cBPartnerGroupID, String? email, required int cTaxTypeID, required String customerType, required BuildContext context, required int? userID, required int? locationID}) async {
+Future<Map<String, dynamic>> putBPartner({required int id, required String name, required String location, String? taxID, String? dv, required int cBPartnerGroupID, String? email, required int cTaxTypeID, String? customerType, required BuildContext context, required int? userID, required int? locationID}) async {
   try {
     await usuarioAuth(context: context);
 
@@ -182,10 +182,9 @@ Future<Map<String, dynamic>> putBPartner({required int id, required String name,
     final Map<String, dynamic> bpartnerData = {
       "Name": name,
       if (taxID != null && taxID.isNotEmpty) "TaxID": taxID,
-      if (dv != null && dv.isNotEmpty) "dv": dv,
+      ...CountryModule.current.partnerPayload(dv: dv, customerType: customerType),
       "C_BP_Group_ID": {"id": cBPartnerGroupID},
       "LCO_TaxIdType_ID": {"id": cTaxTypeID},
-      "TipoClienteFE": customerType,
     };
     final responseBPartner = await put(Uri.parse("${EndPoints.cBPartner}/$id"), headers: {'Content-Type': 'application/json; charset=UTF-8', 'Authorization': Token.auth!}, body: jsonEncode(bpartnerData));
     if (responseBPartner.statusCode != 200) {

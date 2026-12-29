@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:primware/API/pos.api.dart';
+import 'package:primware/country/country_module.dart';
 import 'close_cash_dates.dart';
 
 Future<Uint8List> generateCloseCashCartaTicket(Map<String, dynamic> data) async {
@@ -94,8 +95,7 @@ Future<Uint8List> generateCloseCashCartaTicket(Map<String, dynamic> data) async 
                     children: [
                       if (hasHeaderValue(POSPrinter.headerName)) pw.Text(POSPrinter.headerName!, style: titleStyle),
                       if (hasHeaderValue(POSPrinter.headerAddress)) pw.Text(POSPrinter.headerAddress!, textAlign: pw.TextAlign.right),
-                      if (hasHeaderValue(POSPrinter.headerTaxID)) pw.Text('RUC: ${POSPrinter.headerTaxID}'),
-                      if (hasHeaderValue(POSPrinter.headerDV)) pw.Text('DV: ${POSPrinter.headerDV}'),
+                      for (final line in CountryModule.current.issuerLines(hasHeaderValue)) pw.Text(line),
                       if (hasHeaderValue(POSPrinter.headerPhone)) pw.Text('Tel: ${POSPrinter.headerPhone}'),
                       if (hasHeaderValue(POSPrinter.headerEmail)) pw.Text(POSPrinter.headerEmail!),
                       if (hasHeaderValue(POSPrinter.header1)) pw.Text(POSPrinter.header1!),

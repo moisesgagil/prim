@@ -1,6 +1,7 @@
 # Plan: Panamá y Chile en la rama Global
 
-Fecha: 2026-12-23 · Estado: **plan aprobado; etapa 1a (tests de Panamá) terminada, en revisión**. No se ha tocado código de la app.
+Fecha: 2026-12-23 · Estado: **etapa 1 terminada (1a: tests; 1b: módulo de Panamá en `lib/country/`), 1b en revisión**.
+Las rutas y líneas de la sección 3 son las de antes de la 1b. La interfaz real está en `lib/country/country_module.dart`.
 
 ## 1. Resumen
 

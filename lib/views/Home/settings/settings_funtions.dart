@@ -7,6 +7,7 @@ import 'package:http/http.dart';
 import '../../../API/endpoint.dart';
 import '../../../API/pos.api.dart';
 import '../../../API/token.api.dart';
+import '../../../country/country_module.dart';
 import '../../Auth/auth_funtions.dart';
 
 Map<String, String> _headers() => {
@@ -210,7 +211,7 @@ Future<Map<String, dynamic>?> fetchOrganizationSettings({
       'cLocationId': locationRecord?['id'] ?? locationId,
       'name': orgRecord['Name']?.toString() ?? '',
       'taxId': infoRecord?['TaxID']?.toString() ?? '',
-      'dv': infoRecord?['dv']?.toString() ?? '',
+      ...CountryModule.current.organizationFields(infoRecord),
       'phone': infoRecord?['Phone2']?.toString() ?? '',
       'email': infoRecord?['EMail']?.toString() ?? '',
       'countryId': locationRecord?['C_Country_ID']?['id'],
@@ -380,7 +381,7 @@ Future<bool> saveOrganizationSettings({
         headers: _writeHeaders(),
         body: jsonEncode({
           'TaxID': taxId.trim(),
-          if (dv != null && dv.trim().isNotEmpty) 'dv': dv.trim(),
+          ...CountryModule.current.organizationPayload(dv: dv),
           if (phone != null && phone.trim().isNotEmpty) 'Phone2': phone.trim(),
           if (email != null && email.trim().isNotEmpty) 'EMail': email.trim(),
         }),

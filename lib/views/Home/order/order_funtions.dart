@@ -8,6 +8,7 @@ import 'package:primware/API/user.api.dart';
 import '../../../API/endpoint.dart';
 import 'dart:convert';
 import '../../../API/token.api.dart';
+import '../../../country/country_module.dart';
 import '../../Auth/auth_funtions.dart';
 import 'history_search_criteria.dart';
 import '../../../shared/monitoring.dart';
@@ -15,6 +16,9 @@ import '../../../shared/sale_trace.dart';
 import 'order_history_repository.dart';
 import '../product/product_repository.dart';
 import '../bpartner/bpartner_repository.dart';
+
+// Solo para los tests de la etapa 1a: la sincronización FE es del módulo de Panamá.
+export '../../../country/panama/fe_api.dart' show syncFEProcess;
 
 int? resolveEffectivePriceListID({
   required bool isPOS,
@@ -432,7 +436,7 @@ Future<Map<String, dynamic>?> fetchOrderById({
         },
         'doctypetarget': {
           'id': record['C_DocTypeTarget_ID']?['id'],
-        'FE_tipoDocumento': record['C_DocTypeTarget_ID']?['FE_tipoDocumento']?['identifier'],
+        ...CountryModule.current.docTypeFields(record['C_DocTypeTarget_ID']),
           'name':
               record['C_DocTypeTarget_ID']?['Name'] ??
               record['C_DocTypeTarget_ID']?['identifier'],
@@ -818,7 +822,7 @@ Future<PagedResult<Map<String, dynamic>>> fetchOrdersPage({
       },
       'doctypetarget': {
         'id': record['C_DocTypeTarget_ID']?['id'],
-        'FE_tipoDocumento': record['C_DocTypeTarget_ID']?['FE_tipoDocumento']?['identifier'],
+        ...CountryModule.current.docTypeFields(record['C_DocTypeTarget_ID']),
         'name': record['C_DocTypeTarget_ID']?['Name'],
         'subtype':
             record['C_DocTypeTarget_ID']?['DocSubTypeSO'], // WR orden de venta
@@ -943,43 +947,6 @@ Future<Map<String, dynamic>> docComplete({required int cOrderID}) async {
       'Error al completar documento:$e',
       level: 'ERROR',
       tag: 'docComplete',
-    );
-  }
-  return {"success": false};
-}
-
-Future<Map<String, dynamic>> syncFEProcess({required int cInvoiceID}) async {
-  try {
-    final Map<String, dynamic> body = {"C_Invoice_ID": cInvoiceID};
-
-    final response = await post(
-      Uri.parse(Processes.syncFE),
-      headers: {
-        'Content-Type': 'application/json; charset=UTF-8',
-        'Authorization': Token.auth!,
-      },
-      body: jsonEncode(body),
-    );
-    if (response.statusCode == 200) {
-      final jsonResponse = json.decode(utf8.decode(response.bodyBytes));
-      if (jsonResponse['isError'] == true) {
-        Monitoring.report('syncFE', 'erp_rejected', status: response.statusCode, recordId: cInvoiceID);
-      }
-      return {
-        "success": true,
-        "isError": jsonResponse["isError"],
-        "summary": jsonResponse["summary"],
-      };
-    } else {
-      throw Exception(
-        'Error al sincronizar factura electrónica: ${response.statusCode}',
-      );
-    }
-  } catch (e) {
-    CurrentLogMessage.add(
-      'Error al sincronizar factura electrónica:$e',
-      level: 'ERROR',
-      tag: 'syncFE',
     );
   }
   return {"success": false};

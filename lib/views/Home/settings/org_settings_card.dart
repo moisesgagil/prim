@@ -5,6 +5,7 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../API/pos.api.dart';
+import '../../../country/country_module.dart';
 import '../../../localization/app_locale.dart';
 import '../../../shared/button.widget.dart';
 import '../../../shared/custom_container.dart';
@@ -671,7 +672,7 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
                   builder: (context, constraints) {
                     final isWide = constraints.maxWidth >= 520;
                     final children = [
-                      TextfieldTheme(controlador: dvController, texto: AppLocale.dv.getString(context), icono: Icons.pin_outlined),
+                      ?CountryModule.current.organizationTaxField(context, dvController),
                       TextfieldTheme(
                         controlador: phoneController,
                         texto: AppLocale.mobilePhone.getString(context),

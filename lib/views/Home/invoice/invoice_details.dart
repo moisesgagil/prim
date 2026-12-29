@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 import 'package:primware/API/pos.api.dart';
+import 'package:primware/country/country_module.dart';
 import 'package:primware/shared/footer.dart';
 
 import 'invoice_payment_print_generator.dart';
@@ -249,9 +250,9 @@ class InvoicePaymentDetailsPage extends StatelessWidget {
                                   color: textColor,
                                 ),
                           ),
-                          if (POSPrinter.headerTaxID != null)
+                          if (CountryModule.current.issuerTaxIdLine case final line?)
                             Text(
-                              'RUC: ${POSPrinter.headerTaxID}',
+                              line,
                               style: TextStyle(
                                 color: Colors.grey.shade600,
                                 fontSize: 12,

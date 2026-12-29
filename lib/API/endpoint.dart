@@ -9,8 +9,6 @@ class Base {
 class EndPoints {
   static const glitchTip = 'https://posmonitor.primware.net/api/1/envelope/';
   static const glitchTipKey = 'f413652e518149948c1f3cd1daeef52c';
-  static String get fePACConfig => '${Base.baseURL}/api/v1/models/FE_PAC_Config';
-  static String get fePAC => '${Base.baseURL}/api/v1/models/FE_PAC';
   static String get postUserAuth => '${Base.baseURL}/api/v1/auth/tokens';
 
   static String get adUser => '${Base.baseURL}/api/v1/models/AD_User';
@@ -212,8 +210,6 @@ class Processes {
       '${Base.baseURL}/api/v1/processes/cds_closecash_process'; // Action
   static String get closeCash =>
       '${Base.baseURL}/api/v1/processes/closecash'; // Report
-  static String get syncFE =>
-      '${Base.baseURL}/api/v1/processes/factelecsyncinvoice'; // process to sync factura electronica
   static String get createCreditMemo =>
       '${Base.baseURL}/api/v1/processes/cds-invoicecreatecreditmemo';
   static String get orderExecuteDocAction =>

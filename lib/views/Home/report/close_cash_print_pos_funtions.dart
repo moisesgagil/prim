@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:primware/API/pos.api.dart';
+import 'package:primware/country/country_module.dart';
 import 'close_cash_dates.dart';
 
 Future<Uint8List> generateCloseCashPOSTicket(Map<String, dynamic> data) async {
@@ -62,8 +63,7 @@ Future<Uint8List> generateCloseCashPOSTicket(Map<String, dynamic> data) async {
             pw.SizedBox(height: 4),
             if (hasHeaderValue(POSPrinter.headerName)) pw.Text(POSPrinter.headerName!, textAlign: pw.TextAlign.center),
             if (hasHeaderValue(POSPrinter.headerAddress)) pw.Text(POSPrinter.headerAddress!, textAlign: pw.TextAlign.center),
-            if (hasHeaderValue(POSPrinter.headerTaxID)) pw.Text('RUC: ${POSPrinter.headerTaxID}', textAlign: pw.TextAlign.center),
-            if (hasHeaderValue(POSPrinter.headerDV)) pw.Text('DV: ${POSPrinter.headerDV}', textAlign: pw.TextAlign.center),
+            for (final line in CountryModule.current.issuerLines(hasHeaderValue)) pw.Text(line, textAlign: pw.TextAlign.center),
             if (hasHeaderValue(POSPrinter.headerPhone)) pw.Text('Tel: ${POSPrinter.headerPhone}', textAlign: pw.TextAlign.center),
             if (hasHeaderValue(POSPrinter.headerEmail)) pw.Text(POSPrinter.headerEmail!, textAlign: pw.TextAlign.center),
 

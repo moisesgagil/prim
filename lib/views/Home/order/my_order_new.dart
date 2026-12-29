@@ -21,7 +21,7 @@ import '../../../shared/formater.dart';
 import '../../../shared/toast_message.dart';
 import '../../../theme/colors.dart';
 import '../bpartner/bpartner_new.dart';
-import 'my_order_print_generator.dart';
+import '../../../country/country_module.dart';
 import 'my_order_detail.dart';
 import 'order_funtions.dart';
 import 'package:shimmer/shimmer.dart';
@@ -2503,7 +2503,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
           if (!mounted) return;
           if (confirmPrintTicket == true) {
             try {
-              final pdfBytes = await generatePOSTicket(order, context: context);
+              final pdfBytes = await CountryModule.current.posTicket(order, context: context);
 
               try {
                 final printers = await Printing.listPrinters();
@@ -2528,7 +2528,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
               }
             } catch (e) {
               try {
-                final pdfBytes = await generatePOSTicket(
+                final pdfBytes = await CountryModule.current.posTicket(
                   order,
                   context: context,
                 );

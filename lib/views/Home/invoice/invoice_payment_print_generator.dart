@@ -4,9 +4,12 @@ import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:primware/API/pos.api.dart';
+import 'package:primware/country/country_module.dart';
 
 import 'invoice_payment_receipt.dart';
 import '../../../shared/document_number_barcode.dart';
+
+bool _hasText(dynamic value) => (value?.toString() ?? '').trim().isNotEmpty;
 
 String _money(num value) => 'B/.${value.toStringAsFixed(2)}';
 
@@ -22,8 +25,7 @@ List<pw.Widget> _header(InvoicePaymentReceipt receipt, {required bool compact}) 
       style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
     ),
   if ((POSPrinter.headerAddress ?? '').trim().isNotEmpty) pw.Text(POSPrinter.headerAddress!, textAlign: pw.TextAlign.center),
-  if ((POSPrinter.headerTaxID ?? '').trim().isNotEmpty) pw.Text('RUC: ${POSPrinter.headerTaxID}', textAlign: pw.TextAlign.center),
-  if ((POSPrinter.headerDV ?? '').trim().isNotEmpty) pw.Text('DV: ${POSPrinter.headerDV}', textAlign: pw.TextAlign.center),
+  for (final line in CountryModule.current.issuerLines(_hasText)) pw.Text(line, textAlign: pw.TextAlign.center),
   if ((POSPrinter.headerPhone ?? '').trim().isNotEmpty) pw.Text('Tel: ${POSPrinter.headerPhone}', textAlign: pw.TextAlign.center),
   pw.SizedBox(height: 10),
   pw.Text(
@@ -91,8 +93,7 @@ Future<Uint8List> generateInvoicePaymentPOSTicket(InvoicePaymentReceipt receipt)
   final configuredHeaderLines = [
     POSPrinter.headerName,
     POSPrinter.headerAddress,
-    POSPrinter.headerTaxID,
-    POSPrinter.headerDV,
+    ...CountryModule.current.issuerLines(_hasText),
     POSPrinter.headerPhone,
     POSPrinter.headerEmail,
   ].where((value) => (value ?? '').trim().isNotEmpty).length;

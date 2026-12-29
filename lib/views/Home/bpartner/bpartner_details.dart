@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:primware/shared/custom_container.dart';
 import 'package:primware/shared/custom_spacer.dart';
-import '../../../API/lpa_config.dart';
+import '../../../country/country_module.dart';
 import '../../../shared/button.widget.dart';
 import '../../../shared/custom_dropdown.dart';
 import '../../../shared/footer.dart';
@@ -25,7 +25,7 @@ class _BPartnerDetailPageState extends State<BPartnerDetailPage> {
   TextEditingController nameController = TextEditingController();
   TextEditingController taxController = TextEditingController();
   TextEditingController locationController = TextEditingController();
-  TextEditingController dvController = TextEditingController();
+  late final PartnerFiscalForm fiscalForm;
   TextEditingController emailController = TextEditingController();
 
   bool isValid = false,
@@ -34,11 +34,10 @@ class _BPartnerDetailPageState extends State<BPartnerDetailPage> {
       _isGroupLoading = true,
       _taxTypeError = false;
 
-  int? selectedTaxTypeID, selectedBPartnerGroupID, selectectCustomerTypeID;
+  int? selectedTaxTypeID, selectedBPartnerGroupID;
 
   List<Map<String, dynamic>> taxTypes = [],
-      bPartnerGroups = [],
-      customerTypeOptions = TipoClienteFE.options;
+      bPartnerGroups = [];
 
   @override
   void initState() {
@@ -52,10 +51,7 @@ class _BPartnerDetailPageState extends State<BPartnerDetailPage> {
     locationController.text = widget.bpartner['location'] ?? '';
     emailController.text = widget.bpartner['email'] ?? '';
     locationController.text = widget.bpartner['locationName'] ?? '';
-    dvController.text = widget.bpartner['dv'] ?? '';
-    selectectCustomerTypeID =
-        int.parse(widget.bpartner['TipoClienteFE'] ?? '02');
-    //? Consumidor final por defecto
+    fiscalForm = CountryModule.current.partnerForm(widget.bpartner);
     selectedTaxTypeID = widget.bpartner['LCO_TaxIdType_ID'];
     selectedBPartnerGroupID = widget.bpartner['C_BP_Group_ID'];
 
@@ -64,7 +60,7 @@ class _BPartnerDetailPageState extends State<BPartnerDetailPage> {
     taxController.addListener(_isFormValid);
     locationController.addListener(_isFormValid);
 
-    dvController.addListener(_isFormValid);
+    fiscalForm.addListener(_isFormValid);
   }
 
   Future<void> _loadTaxType() async {
@@ -113,7 +109,7 @@ class _BPartnerDetailPageState extends State<BPartnerDetailPage> {
   void dispose() {
     nameController.removeListener(_isFormValid);
     locationController.removeListener(_isFormValid);
-    dvController.removeListener(_isFormValid);
+    fiscalForm.removeListener(_isFormValid);
     super.dispose();
   }
 
@@ -153,8 +149,8 @@ class _BPartnerDetailPageState extends State<BPartnerDetailPage> {
       cBPartnerGroupID: selectedBPartnerGroupID!,
       email: emailController.text,
       cTaxTypeID: selectedTaxTypeID!,
-      dv: dvController.text,
-      customerType: '0$selectectCustomerTypeID',
+      dv: fiscalForm.checkDigit,
+      customerType: fiscalForm.customerType,
       context: context,
       userID: widget.bpartner['AD_User_ID'],
       locationID: widget.bpartner['C_BPartner_Location_ID'],
@@ -196,19 +192,7 @@ class _BPartnerDetailPageState extends State<BPartnerDetailPage> {
               child: CustomContainer(
                   child: Column(
                 children: [
-                  SearchableDropdown<int>(
-                    value: selectectCustomerTypeID,
-                    options: customerTypeOptions,
-                    showSearchBox: false,
-                    labelText: AppLocale.customerType.getString(context),
-                    onChanged: (int? newValue) {
-                      setState(() {
-                        selectectCustomerTypeID = newValue;
-                        _isFormValid();
-                      });
-                    },
-                  ),
-                  const SizedBox(height: CustomSpacer.medium),
+                  ...fiscalForm.leadingFields(context),
                   TextfieldTheme(
                     controlador: nameController,
                     texto: AppLocale.nameReq.getString(context),
@@ -252,15 +236,7 @@ class _BPartnerDetailPageState extends State<BPartnerDetailPage> {
                     inputType: TextInputType.text,
                   ),
                   const SizedBox(height: CustomSpacer.medium),
-                  TextfieldTheme(
-                    controlador: dvController,
-                    texto:
-                        '${AppLocale.dv.getString(context)}${selectectCustomerTypeID == 1 ? ' *' : ''}',
-                    colorEmpty: selectectCustomerTypeID == 1 &&
-                        dvController.text.isEmpty,
-                    inputType: TextInputType.text,
-                  ),
-                  const SizedBox(height: CustomSpacer.medium),
+                  ...fiscalForm.taxIdFields(context),
                   TextfieldTheme(
                     controlador: emailController,
                     texto: AppLocale.email.getString(context),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:primware/shared/animated_action_button.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:primware/shared/custom_container.dart';
+import '../../../country/country_module.dart';
 import '../../../shared/custom_app_menu.dart';
 import '../../../shared/custom_spacer.dart';
 import '../../../shared/footer.dart';
@@ -159,8 +160,8 @@ class _BPartnerListPageState extends State<BPartnerListPage> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      if (record['dv'] != null)
-                        Text('DV: ${record['dv']}', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey)),
+                      if (CountryModule.current.partnerListLabel(record) case final label?)
+                        Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey)),
                     ],
                   ),
                   if (record['LCO_TaxIdTypeName'] != null)

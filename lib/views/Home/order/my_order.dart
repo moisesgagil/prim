@@ -24,6 +24,7 @@ import '../../../shared/custom_app_menu.dart';
 import '../../../localization/app_locale.dart';
 import '../../../shared/format_date.dart';
 import '../../../shared/footer.dart';
+import '../../../country/country_module.dart';
 import 'my_order_print_generator.dart';
 import '../../../shared/doc_type_chip.dart';
 import '../invoice/invoice_details.dart';
@@ -193,8 +194,8 @@ class _OrderListPageState extends State<OrderListPage> {
     if (confirm == true) {
       try {
         final pdfBytes = POS.isPOS == true
-            ? await generatePOSTicket(order, context: context)
-            : await generateOrderTicket(order, context: context);
+            ? await CountryModule.current.posTicket(order, context: context)
+            : await CountryModule.current.letterTicket(order, context: context);
 
         try {
           final printers = await Printing.listPrinters();
@@ -210,7 +211,7 @@ class _OrderListPageState extends State<OrderListPage> {
       } catch (e) {
         // Último fallback silencioso: intentar compartir PDF genérico
         try {
-          final pdfBytes = await generateOrderTicket(order, context: context);
+          final pdfBytes = await CountryModule.current.letterTicket(order, context: context);
           await Printing.sharePdf(bytes: pdfBytes, filename: 'Order_${order['DocumentNo']}.pdf');
         } catch (_) {}
       }
