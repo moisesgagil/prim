@@ -1,0 +1,27 @@
+== página 1 [0 0 612 792]
+(36.0, 715.4) Helvetica-Bold 12: Comercial Istmo S.A.
+(36.0, 701.5) Helvetica 12: Calle 50, Ciudad de Panamá
+(36.0, 687.6) Helvetica 12: RUC: 155648137-2-2017
+(36.0, 673.8) Helvetica 12: DV: 45
+(36.0, 659.9) Helvetica 12: Tel: 302-1234
+(36.0, 631.8) Helvetica-Bold 16: RECIBO DE PAGO A FACTURAS
+(36.0, 607.0) Helvetica 12: Recibo: REC-55
+(36.0, 593.1) Helvetica 12: Fecha: 07/12/2026 16:05
+(36.0, 579.2) Helvetica 12: Cliente: José Núñez
+(36.0, 565.4) Helvetica 12: Identificación: 8-123-456
+(36.0, 551.5) Helvetica 12: Dirección: Vía España, Edificio 3
+(36.0, 537.6) Helvetica 12: Teléfono: 6000-0000
+(36.0, 523.8) Helvetica 12: Representante: Ana Vendedora
+(36.0, 497.5) Helvetica-Bold 12: FACTURAS
+(94.4, 476.2) Helvetica-Bold 10: Factura Valor Aplicado
+(41.0, 454.6) Helvetica 10: F-900 B/.1350.60 B/.1000.00
+(41.0, 433.0) Helvetica 10: F-901 B/.10.70 B/.10.70
+(36.0, 402.2) Helvetica-Bold 12: MÉTODOS DE PAGO
+(91.0, 380.9) Helvetica-Bold 10: Pago Método Monto
+(41.0, 359.3) Helvetica 10: P-1 Efectivo B/.1010.70
+(429.3, 328.5) Helvetica-Bold 12: Total aplicado: B/.1010.70
+(36.0, 287.4) Helvetica 9: Este recibo acredita un pago y no reemplaza la factura original.
+(288.0, 205.5) Courier 10: REC-55
+huella del dibujo: 8301-9985ad04
+imagen 586x189 huella 332262-b5e81a1a
+imagen 586x189 huella 110754-eb210b2b

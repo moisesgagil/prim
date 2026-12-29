@@ -1,0 +1,48 @@
+== página 1 [0 0 212.59843 650.37954]
+(68.7, 611.6) Helvetica 8: Comercial Istmo S.A.
+(55.2, 602.3) Helvetica 8: Calle 50, Ciudad de Panamá
+(61.6, 593.1) Helvetica 8: RUC: 155648137-2-2017
+(94.1, 583.8) Helvetica 8: DV: 45
+(75.6, 574.6) Helvetica 8: Phone: 302-1234
+(68.5, 565.3) Helvetica 8: ventas@istmo.invalid
+(80.7, 556.1) Helvetica 8: Encabezado 1
+(80.7, 546.8) Helvetica 8: Encabezado 2
+(80.7, 537.6) Helvetica 8: Encabezado 3
+(80.7, 528.3) Helvetica 8: Encabezado 4
+(51.4, 506.9) Helvetica-Bold 8: Factura de operación interna
+(14.2, 479.6) Helvetica 8: Number: 1000245
+(14.2, 470.3) Helvetica 8: Date: 07/12/2026 04:05 PM
+(14.2, 461.1) Helvetica 8: Served by: Ana Vendedora
+(14.2, 451.8) Helvetica 8: Identification: 8-123-456
+(14.2, 442.6) Helvetica 8: Customer: José Núñez
+(14.2, 433.3) Helvetica 8: Address: Vía España, Edificio 3
+(14.2, 424.1) Helvetica 8: Phone: 6000-0000
+(14.2, 402.8) Helvetica 8: Item
+(14.2, 395.5) Helvetica 6: Price x Qty
+(169.1, 399.4) Helvetica 8: Subtotal
+(14.2, 364.7) Helvetica 8: Café molido
+(14.2, 357.3) Helvetica 6: B/.420.11 x 3
+(14.2, 350.3) Helvetica-Oblique 6: Discount: 10.00%
+(14.2, 343.4) Helvetica-Oblique 6: Bolsa de 1 lb
+(157.5, 364.7) Helvetica 8: B/.1,348.55
+(14.2, 334.6) Helvetica 8: Pan
+(14.2, 327.2) Helvetica 6: B/.1.00 x 1.50
+(173.1, 334.6) Helvetica 8: B/.1.50
+(14.2, 318.4) Helvetica 8: Envío
+(14.2, 311.0) Helvetica 6: B/.0.50 x 1
+(173.1, 318.4) Helvetica 8: B/.0.55
+(14.2, 280.2) Helvetica 8: Item count: 3
+(14.2, 258.7) Helvetica-Bold 8: Payment methods:
+(14.2, 249.5) Helvetica 8: - Efectivo: B/.1,000.00
+(14.2, 240.2) Helvetica 8: - Other: B/.350.60
+(14.2, 220.7) Helvetica-Bold 8: Net before ITBMS: B/.1,262.33
+(14.2, 211.5) Helvetica 8: ITBMS: B/.88.27
+(14.2, 184.2) Helvetica-Bold 14: Total: B/.1,350.60
+(89.5, 112.8) Courier 8: 1000245
+(97.2, 93.5) Helvetica 8: Pie 1
+(97.2, 84.3) Helvetica 8: Pie 2
+(97.2, 75.0) Helvetica 8: Pie 3
+(97.2, 65.8) Helvetica 8: Pie 4
+huella del dibujo: 8230-50fc6d6c
+imagen 586x189 huella 332262-b5e81a1a
+imagen 586x189 huella 110754-eb210b2b

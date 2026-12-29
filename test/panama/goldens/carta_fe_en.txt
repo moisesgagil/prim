@@ -1,0 +1,41 @@
+== página 1 [0 0 595.27559 841.88976]
+(201.1, 744.7) Helvetica-Bold 9: Comprobante Auxiliar de Factura Electrónica
+(227.6, 734.2) Helvetica 9: Electronic Invoice Auxiliary Receipt
+(141.9, 674.8) Helvetica 12: Comercial Istmo S.A.
+(121.6, 660.9) Helvetica 12: Calle 50, Ciudad de Panamá
+(131.2, 647.0) Helvetica 12: RUC: 155648137-2-2017
+(179.9, 633.2) Helvetica 12: DV: 45
+(152.2, 619.3) Helvetica 12: Phone: 302-1234
+(141.5, 605.4) Helvetica 12: ventas@istmo.invalid
+(162.5, 577.3) Helvetica-Bold 14: POS Order
+(56.7, 544.9) Helvetica 12: Order No.: 1000245
+(56.7, 531.0) Helvetica 12: Date: 07/12/2026 04:05 PM
+(56.7, 517.2) Helvetica 12: Sales representative: Ana Vendedora
+(56.7, 503.3) Helvetica 12: Identification No.: 8-123-456
+(56.7, 489.4) Helvetica 12: Customer: José Núñez
+(56.7, 475.5) Helvetica 12: Address: Vía España, Edificio 3
+(56.7, 461.7) Helvetica 12: Phone: 6000-0000
+(61.7, 430.4) Helvetica-Bold 12: Product Description Qty x Price Tax Subtotal Total
+(61.7, 408.4) Helvetica 10: Café molido Bolsa de 1 lb 3 x B/.420.11 7% B/.1,260.33 B/.1,348.55
+(61.7, 386.8) Helvetica 10: Pan 1.5 x B/.1.00 0% B/.1.50 B/.1.50
+(61.7, 365.3) Helvetica 10: Envío 1 x B/.0.50 10% B/.0.50 B/.0.55
+(56.7, 326.5) Helvetica-Bold 12: Net total: B/.1,262.33
+(56.7, 311.2) Helvetica-Bold 13: Grand total: B/.1,350.60
+(56.7, 260.6) Helvetica-Bold 10: ELECTRONIC INVOICE
+(56.7, 246.9) Helvetica 8: Authorization protocol: 20260000000000123456
+(56.7, 237.7) Helvetica 8: Consult using the access key at:
+(56.7, 228.4) Helvetica 8: https://dgi-fep.mef.gob.pa/Consultas/FacturasPorCUFE
+(56.7, 219.2) Helvetica 8: using the CUFE:
+(56.7, 209.9) Helvetica 8: FE0120000155648137-2-2017-0300002026120700000010000010117512139221
+(276.6, 122.3) Courier 10: 1000245
+(56.7, 94.9) Helvetica 12: Pie 1
+(56.7, 81.1) Helvetica 12: Pie 2
+(56.7, 67.2) Helvetica 12: Pie 3
+huella del dibujo: 34420-68c61fbd
+== página 2 [0 0 595.27559 841.88976]
+(56.7, 774.0) Helvetica 12: Pie 4
+huella del dibujo: 133-1f478c1b
+imagen 610x340 huella 622200-8d0a94c3
+imagen 610x340 huella 207400-e1d61613
+imagen 586x189 huella 332262-b5e81a1a
+imagen 586x189 huella 110754-eb210b2b

@@ -1,0 +1,35 @@
+== página 1 [0 0 212.59843 465.60456]
+(68.7, 406.9) Helvetica 8: Comercial Istmo S.A.
+(55.2, 397.7) Helvetica 8: Calle 50, Ciudad de Panamá
+(61.6, 388.4) Helvetica 8: RUC: 155648137-2-2017
+(94.1, 379.2) Helvetica 8: DV: 45
+(81.6, 369.9) Helvetica 8: Tel: 302-1234
+(68.5, 360.7) Helvetica 8: ventas@istmo.invalid
+(80.7, 351.4) Helvetica 8: Encabezado 1
+(80.7, 342.2) Helvetica 8: Encabezado 2
+(80.7, 332.9) Helvetica 8: Encabezado 3
+(80.7, 323.7) Helvetica 8: Encabezado 4
+(72.7, 300.3) Helvetica-Bold 10: Cierre de Caja
+(10.0, 278.5) Helvetica 8: Terminal: Caja 1
+(10.0, 269.3) Helvetica 8: Representante: Ana Vendedora
+(10.0, 260.0) Helvetica 8: Fecha: 07/12/2026 06:00 PM
+(10.0, 250.8) Helvetica 8: Desde: 07/12/2026 08:00 AM
+(76.3, 229.3) Helvetica-Bold 8: --- ÓRDENES ---
+(10.0, 216.0) Helvetica 8: Cantidad: 12
+(10.0, 206.8) Helvetica 8: Base Impuesto: B/.1000.00
+(10.0, 197.5) Helvetica 8: Impuesto: B/.70.00
+(10.0, 188.3) Helvetica 8: Exento: B/.25.50
+(10.0, 178.8) Helvetica-Bold 8: Total Órdenes: B/.1095.50
+(64.1, 161.3) Helvetica-Bold 8: --- DEVOLUCIONES ---
+(10.0, 148.0) Helvetica 8: Cantidad: 1
+(10.0, 138.7) Helvetica 8: Base Imp. Dev: B/.10.00
+(10.0, 129.5) Helvetica 8: Impuesto Dev: B/.0.70
+(10.0, 120.2) Helvetica 8: Exento Dev: B/.0.00
+(10.0, 110.7) Helvetica-Bold 8: Total Devoluciones: B/.10.70
+(14.0, 83.3) Helvetica-Bold 10: GRAN TOTAL: B/.1084.80
+(56.3, 57.3) Helvetica-Bold 8: --- MÉTODOS DE PAGO ---
+(10.0, 42.0) Helvetica 8: Efectivo B/.1000.00
+(10.0, 30.8) Helvetica 8: Yappy B/.84.80
+huella del dibujo: 6314-e01aaf65
+imagen 586x189 huella 332262-b5e81a1a
+imagen 586x189 huella 110754-eb210b2b

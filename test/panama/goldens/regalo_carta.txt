@@ -1,0 +1,31 @@
+== página 1 [0 0 595.27559 841.88976]
+(56.7, 743.6) Helvetica 10: Comercial Istmo S.A.
+(56.7, 732.1) Helvetica 10: Calle 50, Ciudad de Panamá
+(56.7, 720.5) Helvetica 10: RUC: 155648137-2-2017
+(56.7, 709.0) Helvetica 10: DV: 45
+(56.7, 697.4) Helvetica 10: Teléfono: 302-1234
+(56.7, 685.8) Helvetica 10: ventas@istmo.invalid
+(56.7, 674.3) Helvetica 10: Encabezado 1
+(56.7, 662.7) Helvetica 10: Encabezado 2
+(56.7, 651.2) Helvetica 10: Encabezado 3
+(56.7, 639.6) Helvetica 10: Encabezado 4
+(56.7, 610.0) Helvetica-Bold 16: FACTURA DE REGALO
+(56.7, 583.0) Helvetica 10: Número de orden: 1000245
+(56.7, 571.4) Helvetica 10: Fecha: 07/12/2026 04:05 PM
+(56.7, 559.9) Helvetica 10: Atendido por: Ana Vendedora
+(56.7, 548.3) Helvetica 10: Cédula: 8-123-456
+(56.7, 536.8) Helvetica 10: Cliente: José Núñez
+(56.7, 525.2) Helvetica 10: Dirección: Vía España, Edificio 3
+(56.7, 513.6) Helvetica 10: Teléfono: 6000-0000
+(61.7, 483.8) Helvetica-Bold 11: Producto Cant.
+(61.7, 462.0) Helvetica 10: Café molido 3
+(61.7, 440.4) Helvetica 10: Pan 1.50
+(61.7, 418.9) Helvetica 10: Envío 1
+(276.6, 317.8) Courier 10: 1000245
+(56.7, 292.3) Helvetica 10: Pie 1
+(56.7, 280.7) Helvetica 10: Pie 2
+(56.7, 269.2) Helvetica 10: Pie 3
+(56.7, 257.6) Helvetica 10: Pie 4
+huella del dibujo: 6659-b40d0f78
+imagen 586x189 huella 332262-b5e81a1a
+imagen 586x189 huella 110754-eb210b2b

@@ -1,0 +1,38 @@
+== página 1 [0 0 595.27559 841.88976]
+(201.1, 744.7) Helvetica-Bold 9: Comprobante Auxiliar de Factura Electrónica
+(141.9, 685.2) Helvetica 12: Comercial Istmo S.A.
+(121.6, 671.3) Helvetica 12: Calle 50, Ciudad de Panamá
+(131.2, 657.4) Helvetica 12: RUC: 155648137-2-2017
+(179.9, 643.6) Helvetica 12: DV: 45
+(161.2, 629.7) Helvetica 12: Tel: 302-1234
+(141.5, 615.8) Helvetica 12: ventas@istmo.invalid
+(162.5, 587.7) Helvetica-Bold 14: POS Order
+(56.7, 555.3) Helvetica 12: Orden Nro: 1000245
+(56.7, 541.4) Helvetica 12: Fecha: 07/12/2026 04:05 PM
+(56.7, 527.6) Helvetica 12: Representante Comercial: Ana Vendedora
+(56.7, 513.7) Helvetica 12: Nro de Identificación: 8-123-456
+(56.7, 499.8) Helvetica 12: Cliente: José Núñez
+(56.7, 485.9) Helvetica 12: Dirección: Vía España, Edificio 3
+(56.7, 472.1) Helvetica 12: Teléfono: 6000-0000
+(61.7, 440.8) Helvetica-Bold 12: Producto Descripción Cant x Precio Imp Subtotal Total
+(61.7, 418.8) Helvetica 10: Café molido Bolsa de 1 lb 3 x B/.420.11 7% B/.1,260.33 B/.1,348.55
+(61.7, 397.2) Helvetica 10: Pan 1.5 x B/.1.00 0% B/.1.50 B/.1.50
+(61.7, 375.7) Helvetica 10: Envío 1 x B/.0.50 10% B/.0.50 B/.0.55
+(56.7, 336.9) Helvetica-Bold 12: Total Bruto: B/.1,262.33
+(56.7, 321.6) Helvetica-Bold 13: Grand Total: B/.1,350.60
+(56.7, 271.0) Helvetica-Bold 10: FACTURA ELECTRÓNICA
+(56.7, 257.3) Helvetica 8: Protocolo de Autorización: 20260000000000123456
+(56.7, 248.1) Helvetica 8: Consulte por la clave de acceso en:
+(56.7, 238.8) Helvetica 8: https://dgi-fep.mef.gob.pa/Consultas/FacturasPorCUFE
+(56.7, 229.6) Helvetica 8: usando el CUFE:
+(56.7, 220.3) Helvetica 8: FE0120000155648137-2-2017-0300002026120700000010000010117512139221
+(276.6, 132.7) Courier 10: 1000245
+(56.7, 105.3) Helvetica 12: Pie 1
+(56.7, 91.5) Helvetica 12: Pie 2
+(56.7, 77.6) Helvetica 12: Pie 3
+(56.7, 63.7) Helvetica 12: Pie 4
+huella del dibujo: 34440-a26d2853
+imagen 610x340 huella 622200-8d0a94c3
+imagen 610x340 huella 207400-e1d61613
+imagen 586x189 huella 332262-b5e81a1a
+imagen 586x189 huella 110754-eb210b2b

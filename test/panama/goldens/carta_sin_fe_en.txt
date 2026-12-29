@@ -1,0 +1,29 @@
+== página 1 [0 0 595.27559 841.88976]
+(241.3, 737.8) Helvetica 12: Comercial Istmo S.A.
+(220.9, 723.9) Helvetica 12: Calle 50, Ciudad de Panamá
+(230.6, 710.0) Helvetica 12: RUC: 155648137-2-2017
+(279.3, 696.2) Helvetica 12: DV: 45
+(251.6, 682.3) Helvetica 12: Phone: 302-1234
+(240.9, 668.4) Helvetica 12: ventas@istmo.invalid
+(261.8, 640.2) Helvetica-Bold 14: POS Order
+(56.7, 607.9) Helvetica 12: Order No.: 1000245
+(56.7, 594.0) Helvetica 12: Date: 07/12/2026 04:05 PM
+(56.7, 580.1) Helvetica 12: Sales representative: Ana Vendedora
+(56.7, 566.3) Helvetica 12: Identification No.: 8-123-456
+(56.7, 552.4) Helvetica 12: Customer: José Núñez
+(56.7, 538.5) Helvetica 12: Address: Vía España, Edificio 3
+(56.7, 524.6) Helvetica 12: Phone: 6000-0000
+(61.7, 493.4) Helvetica-Bold 12: Product Description Qty x Price Tax Subtotal Total
+(61.7, 471.4) Helvetica 10: Café molido Bolsa de 1 lb 3 x B/.420.11 7% B/.1,260.33 B/.1,348.55
+(61.7, 449.8) Helvetica 10: Pan 1.5 x B/.1.00 0% B/.1.50 B/.1.50
+(61.7, 428.2) Helvetica 10: Envío 1 x B/.0.50 10% B/.0.50 B/.0.55
+(56.7, 389.4) Helvetica-Bold 12: Net total: B/.1,262.33
+(56.7, 374.2) Helvetica-Bold 13: Grand total: B/.1,350.60
+(276.6, 275.4) Courier 10: 1000245
+(56.7, 248.1) Helvetica 12: Pie 1
+(56.7, 234.2) Helvetica 12: Pie 2
+(56.7, 220.3) Helvetica 12: Pie 3
+(56.7, 206.5) Helvetica 12: Pie 4
+huella del dibujo: 9928-9e9197bb
+imagen 586x189 huella 332262-b5e81a1a
+imagen 586x189 huella 110754-eb210b2b

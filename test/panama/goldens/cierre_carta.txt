@@ -1,0 +1,40 @@
+== página 1 [0 0 612 792]
+(412.0, 736.6) Helvetica-Bold 16: Comercial Istmo S.A.
+(444.2, 723.6) Helvetica 10: Calle 50, Ciudad de Panamá
+(460.3, 712.1) Helvetica 10: RUC: 155648137-2-2017
+(541.4, 700.5) Helvetica 10: DV: 45
+(510.3, 689.0) Helvetica 10: Tel: 302-1234
+(477.4, 677.4) Helvetica 10: ventas@istmo.invalid
+(508.1, 665.8) Helvetica 10: Encabezado 1
+(508.1, 654.3) Helvetica 10: Encabezado 2
+(508.1, 642.7) Helvetica 10: Encabezado 3
+(508.1, 631.2) Helvetica 10: Encabezado 4
+(169.0, 565.6) Helvetica-Bold 18: REPORTE DE CIERRE DE CAJA
+(40.0, 531.9) Helvetica-Bold 10: Terminal:
+(87.8, 532.0) Helvetica 10: Caja 1
+(40.0, 516.0) Helvetica-Bold 10: Cajero/Responsable:
+(142.3, 516.1) Helvetica 10: Ana Vendedora
+(408.6, 531.9) Helvetica-Bold 10: Desde Fecha:
+(476.4, 532.0) Helvetica 10: 07/12/2026 08:00 AM
+(395.2, 516.0) Helvetica-Bold 10: Fecha de Cierre:
+(476.4, 516.1) Helvetica 10: 07/12/2026 06:00 PM
+(46.0, 471.2) Helvetica-Bold 12: ÓRDENES
+(48.0, 445.1) Helvetica 10: Cantidad de Órdenes: 12
+(48.0, 429.5) Helvetica 10: Base Impuesto: B/.1000.00
+(48.0, 414.0) Helvetica 10: Total Impuesto: B/.70.00
+(48.0, 398.4) Helvetica 10: Total Exento: B/.25.50
+(48.0, 370.6) Helvetica-Bold 10: Total Órdenes: B/.1095.50
+(319.5, 471.2) Helvetica-Bold 12: DEVOLUCIONES
+(321.5, 445.1) Helvetica 10: Cantidad de Devoluciones: 1
+(321.5, 429.5) Helvetica 10: Base Imp. (Devolución): B/.10.00
+(321.5, 414.0) Helvetica 10: Impuesto (Devolución): B/.0.70
+(321.5, 398.4) Helvetica 10: Exento (Devolución): B/.0.00
+(321.5, 370.6) Helvetica-Bold 10: Total Devoluciones: B/.10.70
+(52.0, 307.9) Helvetica-Bold 16: GRAN TOTAL B/.1084.80
+(40.0, 253.8) Helvetica-Bold 14: MÉTODOS DE PAGO
+(46.0, 225.0) Helvetica-Bold 12: Método Monto
+(46.0, 201.0) Helvetica 10: Efectivo B/.1000.00
+(46.0, 177.4) Helvetica 10: Yappy B/.84.80
+huella del dibujo: 9654-e968c5e6
+imagen 586x189 huella 332262-b5e81a1a
+imagen 586x189 huella 110754-eb210b2b
