@@ -1,7 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:primware/country/country_module.dart';
-import 'package:primware/country/money.dart';
+import 'package:primware/country/app_country.dart';
 import 'package:flutter/material.dart';
 import 'package:primware/views/Home/order/my_order_new.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -205,6 +205,40 @@ class _ConfigPageState extends State<ConfigPage> {
     }
   }
 
+  /// Si la organización está en otro país soportado, avisa y ofrece cambiar la localización.
+  Future<bool> _offerCountryChange() async {
+    final organizationCode = AppCountry.organizationCode;
+    if (organizationCode == null || organizationCode == AppCountry.code) return false;
+    final current = AppCountry.nameOf(AppCountry.code), detected = AppCountry.nameOf(organizationCode);
+    final change = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Theme.of(dialogContext).cardColor,
+        title: Text(AppLocale.appCountry.getString(dialogContext), style: Theme.of(dialogContext).textTheme.titleMedium),
+        content: Text(
+          AppLocale.countryMismatch
+              .getString(dialogContext)
+              .replaceAll('{organization}', detected)
+              .replaceAll('{current}', current),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(AppLocale.keepCountry.getString(dialogContext).replaceAll('{country}', current)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(AppLocale.changeCountry.getString(dialogContext).replaceAll('{country}', detected)),
+          ),
+        ],
+      ),
+    );
+    if (change != true) return false;
+    await AppCountry.save(await SharedPreferences.getInstance(), organizationCode);
+    return true;
+  }
+
   Future<void> _onContinue() async {
     if (selectedClientId != null && selectedRoleId != null && selectedOrganizationId != null) {
       Token.client = selectedClientId!;
@@ -222,40 +256,24 @@ class _ConfigPageState extends State<ConfigPage> {
       // Esto evita fugas de memoria (como guardar una orden en la organización anterior)
       Token.warehouseID = null;
       Token.adOrgInfoUU = null;
-      POS.priceListID = null;
-      POS.priceListVersionID = null;
-      Money.reset();
-      POS.bankAccountID = null;
-      POS.cPaymentTermID = null;
-      POS.docTypeID = null;
-      POS.docTypeName = null;
-      POS.docTypeFEName = null;
-      POS.docSubType = null;
-      POS.docTypeRefundName = null;
-      POS.docTypeRefundFEName = null;
-      POS.docSubTypeRefund = null;
-      POS.templatePartnerID = null;
-      POS.templatePartnerName = null;
-      POS.docTypeRefundID = null;
-      POS.warehouseID = null;
-      POS.discountChargeID = null;
-      POS.discountTaxID = null;
-      POS.discountTaxRate = null;
-      POS.isPOS = false;
-      POS.isModifyPrice = false;
-      POS.documentActions.clear();
-      POS.principalTaxs.clear();
-      POS.docTypesComplete.clear();
+      POS.resetSession();
       clearDashboardRawCache();
       ProductSelectionPopup.clearGlobalCache();
       ProductSyncController.instance.cancelForSessionChange();
       BPartnerSyncController.instance.cancelForSessionChange();
 
+      AppCountry.organizationCode = null;
       bool login = await usuarioAuth(context: context, forceNewToken: true);
 
       if (!mounted) return;
 
       DynamicLoadingDialog.hide(context);
+
+      if (login && await _offerCountryChange()) {
+        if (mounted) await _onContinue(); // vuelve a cargar todo con el otro país
+        return;
+      }
+      if (!mounted) return;
 
       if (login) {
         if (rememberConfig) {

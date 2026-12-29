@@ -1,9 +1,8 @@
 // ignore_for_file: deprecated_member_use
-import 'package:primware/country/country_module.dart';
-import 'package:primware/country/money.dart';
 import 'dart:async';
 import 'package:primware/views/Auth/config_view.dart';
 import 'package:primware/views/Auth/auth_funtions.dart';
+import 'package:primware/views/Auth/session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:primware/API/token.api.dart';
@@ -15,8 +14,6 @@ import 'package:primware/views/Home/order/held_ticket.dart';
 import 'package:primware/views/Home/order/held_ticket_page.dart';
 import 'package:primware/views/Home/invoice/invoice_new.dart';
 import 'package:primware/views/Home/product/product_view.dart';
-import 'package:primware/views/Home/product/product_sync_controller.dart';
-import 'package:primware/views/Home/bpartner/bpartner_sync_controller.dart';
 import 'package:primware/views/Home/report/close_cash_view.dart';
 import 'package:primware/views/Home/settings/degub_view.dart';
 import '../shared/toast_message.dart';
@@ -203,64 +200,6 @@ class _MenuDrawerState extends State<MenuDrawer> {
         ],
       ),
     );
-  }
-
-  Future<void> cleanSessionData() async {
-    ProductSyncController.instance.cancelForSessionChange();
-    BPartnerSyncController.instance.cancelForSessionChange();
-    // Limpiar controladores
-    usuarioController.clear();
-    claveController.clear();
-
-    // Limpiar tokens
-    CountryModule.current.resetSession();
-    Token.auth = null;
-    Token.preAuth = null;
-    Token.superAuth = null;
-    Token.warehouseID = null;
-    Token.adOrgInfoUU = null;
-    Token.client = null;
-    Token.rol = null;
-    Token.organitation = null;
-
-    // Limpiar datos de usuario
-    UserData.id = null;
-    UserData.name = null;
-    UserData.email = null;
-    UserData.phone = null;
-    UserData.imageBytes = null;
-    UserData.rolName = null;
-    UserData.organizations = [];
-    UserData.clearCache(); // Limpiar caché persistente
-
-    // Limpiar datos POS
-    POS.priceListID = null;
-    POS.priceListVersionID = null;
-    Money.reset();
-    POS.bankAccountID = null;
-    POS.cPaymentTermID = null;
-    POS.docTypeID = null;
-    POS.docTypeName = null;
-    POS.docTypeFEName = null;
-    POS.docSubType = null;
-    POS.docTypeRefundName = null;
-    POS.docTypeRefundFEName = null;
-    POS.docSubTypeRefund = null;
-    POS.templatePartnerID = null;
-    POS.templatePartnerName = null;
-    POS.docTypeRefundID = null;
-    POS.warehouseID = null;
-    POS.discountChargeID = null;
-    POS.discountTaxID = null;
-    POS.discountTaxRate = null;
-    POS.isPOS = false;
-    POS.isModifyPrice = false;
-    POS.documentActions.clear();
-    POS.principalTaxs.clear();
-    POS.docTypesComplete.clear();
-
-    POSPrinter.logo = null;
-    POSPrinter.isLogoSet = false;
   }
 
   @override
@@ -600,7 +539,7 @@ class _MenuDrawerState extends State<MenuDrawer> {
       );
     } else {
       // Fallback por si la contraseña cambió o el token expiró
-      await cleanSessionData();
+      await clearSession();
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const LoginPage()),
@@ -612,7 +551,7 @@ class _MenuDrawerState extends State<MenuDrawer> {
   Future<void> _handleLogout() async {
     final confirmed = await _showLogoutConfirmation(context);
     if (confirmed == true) {
-      await cleanSessionData();
+      await clearSession();
       if (!mounted) return;
       Navigator.pushReplacement(
         context,

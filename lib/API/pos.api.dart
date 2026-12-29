@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../country/country_module.dart';
+import '../country/money.dart';
 import 'endpoint.dart';
 import 'token.api.dart';
 
@@ -48,6 +49,34 @@ class POS {
   ];
 
   static Map<dynamic, dynamic> principalTaxs = {};
+
+  /// Datos del terminal y de la organización, al cambiar de organización o cerrar la sesión.
+  static void resetSession() {
+    priceListID = null;
+    priceListVersionID = null;
+    Money.reset();
+    bankAccountID = null;
+    cPaymentTermID = null;
+    docTypeID = null;
+    docTypeName = null;
+    docTypeFEName = null;
+    docSubType = null;
+    docTypeRefundName = null;
+    docTypeRefundFEName = null;
+    docSubTypeRefund = null;
+    templatePartnerID = null;
+    templatePartnerName = null;
+    docTypeRefundID = null;
+    warehouseID = null;
+    discountChargeID = null;
+    discountTaxID = null;
+    discountTaxRate = null;
+    isPOS = false;
+    isModifyPrice = false;
+    documentActions.clear();
+    principalTaxs.clear();
+    docTypesComplete.clear();
+  }
 }
 
 /// Datos de `M_PriceList` que afectan los montos de la venta.
@@ -79,6 +108,12 @@ class Yappy {
   static String? deviceId;
   static bool? isTest;
   static int? cPOSTenderTypeID;
+
+  static void reset() {
+    token = secretKey = apiKey = groupId = deviceId = null;
+    yappyConfigID = cPOSTenderTypeID = null;
+    isTest = null;
+  }
 }
 
 class POSTenderType {
@@ -94,6 +129,14 @@ class POSPrinter {
   static String? headerEmail;
   static Uint8List? logo;
   static bool isLogoSet = false;
+
+  static void reset() {
+    logo = null;
+    isLogoSet = false;
+    headerName = headerAddress = headerTaxID = headerDV = headerPhone = headerEmail = null;
+    header1 = header2 = header3 = header4 = null;
+    footer1 = footer2 = footer3 = footer4 = null;
+  }
 
   static String? header1;
   static String? header2;

@@ -18,6 +18,8 @@ import '../../theme/colors.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'auth_funtions.dart';
 import 'config_view.dart';
+import 'session.dart';
+import '../../country/app_country.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -36,6 +38,7 @@ class _LoginPageState extends State<LoginPage> {
   bool rememberUser = false;
   String version = '';
   String appVersion = '';
+  String countryCode = AppCountry.code;
 
   @override
   void initState() {
@@ -83,13 +86,11 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _saveConfig() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String baseURL = baseURLController.text.trim();
-    String cPosID = cPosController.text.trim();
-    await prefs.setString('baseURL', baseURL);
-    await prefs.setString('cPosID', cPosID);
-    Base.baseURL = baseURL;
-    POS.cPosID = int.tryParse(cPosID);
+    await saveServerConfig(
+      baseURL: baseURLController.text.trim(),
+      cPosID: cPosController.text.trim(),
+      countryCode: countryCode,
+    );
   }
 
   Future<void> _loadConfig() async {
@@ -102,13 +103,16 @@ class _LoginPageState extends State<LoginPage> {
       baseURLController.text = baseURL;
       cPosController.text = cPosID ?? '';
       Base.baseURL = baseURL;
+      AppCountry.load(prefs);
+      countryCode = AppCountry.code;
       POS.cPosID = int.tryParse(cPosController.text);
       isConfigLoaded = true;
     });
   }
 
   Future<void> _showBaseURLDialog() async {
-    return showDialog<void>(
+    countryCode = AppCountry.code;
+    final saved = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
@@ -131,6 +135,18 @@ class _LoginPageState extends State<LoginPage> {
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 inputType: TextInputType.number,
               ),
+              const SizedBox(height: CustomSpacer.medium),
+              StatefulBuilder(
+                builder: (context, setDialogState) => SearchableDropdown<String>(
+                  value: countryCode,
+                  options: AppCountry.options,
+                  showSearchBox: false,
+                  labelText: AppLocale.appCountry.getString(context),
+                  onChanged: (code) {
+                    if (code != null) setDialogState(() => countryCode = code);
+                  },
+                ),
+              ),
             ],
           ),
           actionsAlignment: MainAxisAlignment.spaceBetween,
@@ -143,12 +159,10 @@ class _LoginPageState extends State<LoginPage> {
             ),
             IconButton(
               onPressed: () async {
-                SharedPreferences prefs = await SharedPreferences.getInstance();
-                await prefs.clear();
                 await _saveConfig();
                 if (!mounted || !context.mounted) return;
                 setState(() => isConfigLoaded = true);
-                Navigator.of(context).pop();
+                Navigator.of(context).pop(true);
                 await _resetDialog();
               },
               icon: const Icon(Icons.check_circle_outline),
@@ -159,6 +173,8 @@ class _LoginPageState extends State<LoginPage> {
         );
       },
     );
+    // Al iniciar sesión se guarda lo que haya en los campos: lo que se canceló no debe quedar ahí.
+    if (saved != true && mounted) await _loadConfig();
   }
 
   Future<void> _resetDialog() async {
@@ -205,6 +221,7 @@ class _LoginPageState extends State<LoginPage> {
         await prefs.remove('clave');
         await prefs.setBool('rememberUser', false);
       }
+      countryCode = AppCountry.code;
       _saveConfig();
 
       Navigator.push(

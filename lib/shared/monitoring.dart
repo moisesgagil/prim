@@ -10,6 +10,7 @@ import '../API/endpoint.dart';
 import '../API/pos.api.dart';
 import '../API/token.api.dart';
 import '../API/user.api.dart';
+import '../country/country_module.dart';
 import 'sale_trace.dart';
 
 class Monitoring {
@@ -75,6 +76,7 @@ class Monitoring {
         'operation': operation,
         'reason': reason,
         'os': kIsWeb ? 'web' : defaultTargetPlatform.name,
+        'country': CountryModule.current.code,
         'severity': critical
             ? 'critical'
             : warning

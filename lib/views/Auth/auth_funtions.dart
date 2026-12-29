@@ -1,6 +1,7 @@
 // ignore_for_file: unused_local_variable, unused_element, deprecated_member_use, use_build_context_synchronously, avoid_print, depend_on_referenced_packages
 
 import 'package:primware/country/country_module.dart';
+import 'package:primware/country/app_country.dart';
 import 'package:primware/country/money.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -273,6 +274,7 @@ Future<bool> _loadPOSPrinterData() async {
       POSPrinter.headerPhone = record['Phone2']?.toString() ?? record['Phone']?.toString();
       POSPrinter.headerTaxID = record['TaxID'];
       CountryModule.current.readIssuer(record);
+      AppCountry.readOrganization(record);
       POSPrinter.headerEmail = record['EMail'];
 
       if (record['Logo_ID'] != null) {

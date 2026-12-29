@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
-import '../../../API/token.api.dart';
 import '../../../API/user.api.dart';
+import '../../../country/app_country.dart';
 import '../invoice/invoice_payment_receipt.dart';
 import '../product/product_cache_file_size.dart';
 import 'history_search_criteria.dart';
@@ -21,7 +21,7 @@ class CachedOrderHistoryPage {
 
 /// Progressive cache for the history pages the user has actually opened.
 ///
-/// The namespace intentionally depends only on AD_Client_ID. Roles, users and
+/// The namespace is the server, the country and AD_Client_ID. Roles, users and
 /// organizations belonging to the same client share the same cached history.
 class OrderHistoryRepository extends ChangeNotifier {
   OrderHistoryRepository._();
@@ -36,6 +36,8 @@ class OrderHistoryRepository extends ChangeNotifier {
 
   Future<void> _initialize() async {
     _box = await LocalCacheStorage.instance.openBox(_boxName);
+    final legacy = _box!.keys.where(AppCountry.isLegacyCacheKey).toList();
+    if (legacy.isNotEmpty) await _box!.deleteAll(legacy);
   }
 
   Future<int?> cacheSizeBytes() async {
@@ -52,7 +54,7 @@ class OrderHistoryRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  String get _clientNamespace => 'client:${Token.client ?? 0}';
+  String get _clientNamespace => AppCountry.cacheNamespace;
 
   String _criteriaKey(HistorySearchCriteria criteria) {
     final json = jsonEncode(criteria.toJson());

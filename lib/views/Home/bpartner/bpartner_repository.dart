@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../API/endpoint.dart';
 import '../../../API/token.api.dart';
+import '../../../country/app_country.dart';
 import '../../../country/country_module.dart';
 import '../../Auth/auth_funtions.dart';
 import '../product/product_cache_file_size.dart';
@@ -50,9 +51,11 @@ class BPartnerRepository extends ChangeNotifier {
 
   Future<void> _initialize() async {
     _box = await LocalCacheStorage.instance.openBox(_boxName);
+    final legacy = _box!.keys.where(AppCountry.isLegacyCacheKey).toList();
+    if (legacy.isNotEmpty) await _box!.deleteAll(legacy);
   }
 
-  String get _clientNamespace => 'client:${Token.client ?? 0}';
+  String get _clientNamespace => AppCountry.cacheNamespace;
   String _recordKey(int id) => 'bpartner:$_clientNamespace:$id';
   String get _recordPrefix => 'bpartner:$_clientNamespace:';
   String get _totalKey => 'meta:$_clientNamespace:total';
@@ -150,8 +153,8 @@ class BPartnerRepository extends ChangeNotifier {
     int pageIndex = 0,
   }) async {
     await initialize();
-    final client = Token.client ?? 0;
-    final requestKey = '$client|${searchTerm.trim().toLowerCase()}|$pageIndex';
+    final namespace = _clientNamespace;
+    final requestKey = '$namespace|${searchTerm.trim().toLowerCase()}|$pageIndex';
     return _inFlight.putIfAbsent(requestKey, () async {
       try {
         await usuarioAuth(context: context);
@@ -171,7 +174,7 @@ class BPartnerRepository extends ChangeNotifier {
         if (response.statusCode != 200) {
           throw Exception('Error al cargar los terceros: ${response.statusCode}');
         }
-        if (Token.client != client) throw StateError('BPartner context changed while loading');
+        if (_clientNamespace != namespace) throw StateError('BPartner context changed while loading');
         final decoded = json.decode(utf8.decode(response.bodyBytes));
         final rawRecords = (decoded['records'] as List?)?.whereType<Map>().toList() ?? const <Map>[];
         var changed = false;
@@ -201,6 +204,7 @@ class BPartnerRepository extends ChangeNotifier {
   }
 
   Future<Map<String, dynamic>?> refreshById({required BuildContext context, required int id}) async {
+    final namespace = _clientNamespace;
     await usuarioAuth(context: context);
     final response = await http.get(
       Uri.parse(
@@ -209,7 +213,7 @@ class BPartnerRepository extends ChangeNotifier {
       ),
       headers: {'Content-Type': 'application/json; charset=UTF-8', 'Authorization': Token.auth!},
     );
-    if (response.statusCode != 200) return null;
+    if (response.statusCode != 200 || _clientNamespace != namespace) return null;
     final decoded = json.decode(utf8.decode(response.bodyBytes));
     final records = (decoded['records'] as List?)?.whereType<Map>().toList() ?? const <Map>[];
     if (records.isEmpty) return null;
@@ -222,7 +226,7 @@ class BPartnerRepository extends ChangeNotifier {
     await initialize();
     final id = _asInt(partner['id'] ?? partner['C_BPartner_ID']);
     if (id == null) return false;
-    // AD_Client_ID + C_BPartner_ID is the identity of a cached customer.
+    // Server + country + AD_Client_ID + C_BPartner_ID is the identity of a cached customer.
     // Reusing this exact key guarantees that an existing customer is updated
     // in place instead of being inserted as another cache entry.
     final key = _recordKey(id);

@@ -134,6 +134,10 @@ class AppLocale {
   static const String back = 'back';
   static const String invalidCredentials = 'invalidCredentials';
   static const String serverSaved = 'serverSaved';
+  static const String appCountry = 'appCountry';
+  static const String countryMismatch = 'countryMismatch';
+  static const String keepCountry = 'keepCountry';
+  static const String changeCountry = 'changeCountry';
   static const String customers = 'customers';
   static const String reports = 'reports';
   static const String searchCustomer = 'searchCustomer';
@@ -863,6 +867,10 @@ class AppLocale {
     taxIDOrName: 'ID or Name...',
     invalidCredentials: 'Invalid credentials',
     serverSaved: 'Server address saved.',
+    appCountry: 'Localization',
+    countryMismatch: 'The organization address is in {organization}, but the app is set to {current}. Do you want to change the localization?',
+    keepCountry: 'Keep {country}',
+    changeCountry: 'Change to {country}',
     customers: 'Customers',
     searchCustomer: 'Search customer',
     add: 'Add',
@@ -1366,6 +1374,10 @@ class AppLocale {
     taxIDOrName: 'Identificación o Nombre...',
     invalidCredentials: 'Credenciales incorrectas',
     serverSaved: 'Se guardó la dirección del servidor.',
+    appCountry: 'Localización',
+    countryMismatch: 'La dirección de la organización está en {organization}, pero la app está configurada para {current}. ¿Desea cambiar la localización?',
+    keepCountry: 'Seguir con {country}',
+    changeCountry: 'Cambiar a {country}',
     customers: 'Clientes',
     searchCustomer: 'Buscar cliente',
     add: 'Agregar',
