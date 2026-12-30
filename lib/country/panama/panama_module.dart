@@ -42,6 +42,25 @@ class PanamaModule extends CountryModule {
   Map<String, dynamic> docTypeFields(dynamic docType) => {'FE_tipoDocumento': docTypeFiscalName(docType)};
 
   @override
+  String get taxIdName => 'Cédula';
+
+  @override
+  String issuerTaxIdError(BuildContext context) =>
+      '${AppLocale.identificationNumber.getString(context)}: ${AppLocale.requiredField.getString(context)}';
+
+  @override
+  Widget partnerTaxIdField(BuildContext context, TextEditingController controller) =>
+      TextfieldTheme(controlador: controller, texto: AppLocale.taxId.getString(context), inputType: TextInputType.text);
+
+  @override
+  Widget issuerTaxIdField(BuildContext context, TextEditingController controller) => TextfieldTheme(
+    controlador: controller,
+    texto: '${AppLocale.identificationNumber.getString(context)} *',
+    icono: Icons.badge_outlined,
+    colorEmpty: controller.text.trim().isEmpty,
+  );
+
+  @override
   String get partnerSelect => 'C_BPartner_ID,Name,TaxID,dv,M_PriceList_ID,TipoClienteFE,LCO_TaxIdType_ID,C_BP_Group_ID';
 
   @override

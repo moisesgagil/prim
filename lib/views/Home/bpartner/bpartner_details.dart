@@ -47,7 +47,7 @@ class _BPartnerDetailPageState extends State<BPartnerDetailPage> {
 
     // Precargar datos del tercero
     nameController.text = widget.bpartner['name'] ?? '';
-    taxController.text = widget.bpartner['TaxID'] ?? '';
+    taxController.text = CountryModule.current.displayTaxId(widget.bpartner['TaxID']);
     locationController.text = widget.bpartner['location'] ?? '';
     emailController.text = widget.bpartner['email'] ?? '';
     locationController.text = widget.bpartner['locationName'] ?? '';
@@ -95,6 +95,7 @@ class _BPartnerDetailPageState extends State<BPartnerDetailPage> {
           locationController.text.isNotEmpty &&
           selectedTaxTypeID != null &&
           selectedBPartnerGroupID != null &&
+          CountryModule.current.isPartnerTaxIdValid(taxController.text) &&
           !_taxTypeError;
     });
   }
@@ -145,7 +146,7 @@ class _BPartnerDetailPageState extends State<BPartnerDetailPage> {
       id: widget.bpartner['id'],
       name: nameController.text,
       location: locationController.text,
-      taxID: taxController.text,
+      taxID: CountryModule.current.storedTaxId(taxController.text),
       cBPartnerGroupID: selectedBPartnerGroupID!,
       email: emailController.text,
       cTaxTypeID: selectedTaxTypeID!,
@@ -230,11 +231,7 @@ class _BPartnerDetailPageState extends State<BPartnerDetailPage> {
                           },
                         ),
                   const SizedBox(height: CustomSpacer.medium),
-                  TextfieldTheme(
-                    controlador: taxController,
-                    texto: AppLocale.taxId.getString(context),
-                    inputType: TextInputType.text,
-                  ),
+                  CountryModule.current.partnerTaxIdField(context, taxController),
                   const SizedBox(height: CustomSpacer.medium),
                   ...fiscalForm.taxIdFields(context),
                   TextfieldTheme(

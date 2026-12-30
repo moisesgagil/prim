@@ -2478,7 +2478,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
         if (POS.isPOS == true) {
           final confirmPrintTicket = await _printTicketConfirmation(context);
           if (!mounted) return;
-          if (confirmPrintTicket == true) {
+          final printed = confirmPrintTicket == true && await CountryModule.current.printPosSale(context, order);
+          if (!mounted) return;
+          if (confirmPrintTicket == true && !printed) {
             try {
               final pdfBytes = await CountryModule.current.posTicket(order, context: context);
 

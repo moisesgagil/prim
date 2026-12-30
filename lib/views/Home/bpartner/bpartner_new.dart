@@ -45,6 +45,7 @@ class _BPartnerNewPageState extends State<BPartnerNewPage> {
 
     nameController.addListener(_isFormValid);
     locationController.addListener(_isFormValid);
+    taxController.addListener(_isFormValid);
     fiscalForm.addListener(_isFormValid);
   }
 
@@ -79,7 +80,7 @@ class _BPartnerNewPageState extends State<BPartnerNewPage> {
 
   void _isFormValid() {
     setState(() {
-      isValid = nameController.text.isNotEmpty && locationController.text.isNotEmpty && selectedTaxTypeID != null && selectedBPartnerGroupID != null && fiscalForm.isComplete && !_taxTypeError;
+      isValid = nameController.text.isNotEmpty && locationController.text.isNotEmpty && selectedTaxTypeID != null && selectedBPartnerGroupID != null && fiscalForm.isComplete && CountryModule.current.isPartnerTaxIdValid(taxController.text) && !_taxTypeError;
     });
   }
 
@@ -119,7 +120,7 @@ class _BPartnerNewPageState extends State<BPartnerNewPage> {
 
     setState(() => isLoading = true);
 
-    final result = await postBPartner(name: nameController.text, location: locationController.text, taxID: taxController.text, cBPartnerGroupID: selectedBPartnerGroupID!, email: emailController.text, cTaxTypeID: selectedTaxTypeID!, dv: fiscalForm.checkDigit, customerType: fiscalForm.customerType, context: context);
+    final result = await postBPartner(name: nameController.text, location: locationController.text, taxID: CountryModule.current.storedTaxId(taxController.text), cBPartnerGroupID: selectedBPartnerGroupID!, email: emailController.text, cTaxTypeID: selectedTaxTypeID!, dv: fiscalForm.checkDigit, customerType: fiscalForm.customerType, context: context);
     if (!mounted) return;
 
     setState(() => isLoading = false);
@@ -180,7 +181,7 @@ class _BPartnerNewPageState extends State<BPartnerNewPage> {
                         )
                       : const SizedBox(),
                   const SizedBox(height: CustomSpacer.medium),
-                  TextfieldTheme(controlador: taxController, texto: AppLocale.taxId.getString(context), inputType: TextInputType.text),
+                  CountryModule.current.partnerTaxIdField(context, taxController),
                   const SizedBox(height: CustomSpacer.medium),
                   ...fiscalForm.taxIdFields(context),
                   TextfieldTheme(controlador: emailController, texto: AppLocale.email.getString(context), colorEmpty: !isValidEmail(emailController.text), inputType: TextInputType.emailAddress),

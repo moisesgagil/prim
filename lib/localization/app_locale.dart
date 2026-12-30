@@ -1,4 +1,43 @@
 class AppLocale {
+  // Chile: RUT y boletas del SII
+  static const String ticketRutLabel = 'ticketRutLabel';
+  static const String ticketGiroLabel = 'ticketGiroLabel';
+  static const String ticketNetLabel = 'ticketNetLabel';
+  static const String ticketVatLabel = 'ticketVatLabel';
+  static const String ticketExemptLabel = 'ticketExemptLabel';
+  static const String ticketListPriceDiscount = 'ticketListPriceDiscount';
+  static const String boletaTitle = 'boletaTitle';
+  static const String boletaExemptTitle = 'boletaExemptTitle';
+  static const String boletaProvisionalTitle = 'boletaProvisionalTitle';
+  static const String boletaProvisionalNotice = 'boletaProvisionalNotice';
+  static const String siiFetchingStamp = 'siiFetchingStamp';
+  static const String siiPendingTitle = 'siiPendingTitle';
+  static const String siiPendingFolioBody = 'siiPendingFolioBody';
+  static const String siiPendingTedBody = 'siiPendingTedBody';
+  static const String siiRejectedTitle = 'siiRejectedTitle';
+  static const String siiRejectedBody = 'siiRejectedBody';
+  static const String siiNotAvailableTitle = 'siiNotAvailableTitle';
+  static const String siiNotAvailableBody = 'siiNotAvailableBody';
+  static const String siiNotElectronicBody = 'siiNotElectronicBody';
+  static const String siiPendingHint = 'siiPendingHint';
+  static const String siiPrintProvisional = 'siiPrintProvisional';
+  static const String siiLater = 'siiLater';
+  static const String siiReprint = 'siiReprint';
+  static const String siiSectionTitle = 'siiSectionTitle';
+  static const String siiFolioLabel = 'siiFolioLabel';
+  static const String siiStatusLabel = 'siiStatusLabel';
+  static const String siiTrackIdLabel = 'siiTrackIdLabel';
+  static const String siiErrorLabel = 'siiErrorLabel';
+  static const String siiStateNotAvailable = 'siiStateNotAvailable';
+  static const String siiStateNotElectronic = 'siiStateNotElectronic';
+  static const String siiStatePendingFolio = 'siiStatePendingFolio';
+  static const String siiStatePendingTed = 'siiStatePendingTed';
+  static const String siiStateReady = 'siiStateReady';
+  static const String siiStateRejected = 'siiStateRejected';
+  static const String rutReq = 'rutReq';
+  static const String rutHint = 'rutHint';
+  static const String invalidRut = 'invalidRut';
+  static const String rutWrongCheckDigit = 'rutWrongCheckDigit';
   static const startupLoading = 'startupLoading';
   static const startupFailed = 'startupFailed';
   static const startupHelp = 'startupHelp';
@@ -518,6 +557,45 @@ class AppLocale {
   static const String returnValidationError = 'returnValidationError';
 
   static const Map<String, dynamic> en = {
+    // Chile
+    ticketRutLabel: 'RUT',
+    ticketGiroLabel: 'Business activity',
+    ticketNetLabel: 'Net',
+    ticketVatLabel: 'VAT {rate}%',
+    ticketExemptLabel: 'Exempt',
+    ticketListPriceDiscount: 'List {price}, disc. {discount}%',
+    boletaTitle: 'ELECTRONIC RECEIPT No. {folio}',
+    boletaExemptTitle: 'EXEMPT ELECTRONIC RECEIPT No. {folio}',
+    boletaProvisionalTitle: 'Provisional receipt - electronic receipt being stamped',
+    boletaProvisionalNotice: 'Not valid as an electronic receipt',
+    siiFetchingStamp: 'Getting folio and electronic stamp…',
+    siiPendingTitle: 'Receipt pending',
+    siiPendingFolioBody: 'The SII has not assigned a folio to this sale yet.',
+    siiPendingTedBody: 'Receipt No. {folio} does not have its electronic stamp yet.',
+    siiRejectedTitle: 'Receipt rejected',
+    siiRejectedBody: 'The SII rejected this receipt: {error}',
+    siiNotAvailableTitle: 'No electronic invoicing',
+    siiNotAvailableBody: 'The server does not have SII electronic invoicing. Only a provisional receipt can be printed.',
+    siiNotElectronicBody: 'This POS does not issue electronic receipts; check its document type. Only a provisional receipt can be printed.',
+    siiPendingHint: 'The sale is saved as a pending receipt; you can reprint it from the order detail.',
+    siiPrintProvisional: 'Print provisional receipt',
+    siiLater: 'Later',
+    siiReprint: 'Reprint receipt',
+    siiSectionTitle: 'Electronic receipt',
+    siiFolioLabel: 'Folio',
+    siiStatusLabel: 'SII status',
+    siiTrackIdLabel: 'Track ID',
+    siiErrorLabel: 'Error',
+    siiStateNotAvailable: 'No SII plugin',
+    siiStateNotElectronic: 'Not electronic',
+    siiStatePendingFolio: 'Waiting for folio',
+    siiStatePendingTed: 'Waiting for stamp',
+    siiStateReady: 'Ready to print',
+    siiStateRejected: 'Rejected',
+    rutReq: 'RUT *',
+    rutHint: '12345678-5',
+    invalidRut: 'Invalid RUT. Use the format 12345678-5',
+    rutWrongCheckDigit: 'Invalid RUT: the check digit should be {dv}',
     startupLoading: 'Starting application…',
     startupFailed: 'Primware could not finish starting.',
     startupHelp: 'Close the application and contact support with the startup log. Your local data has not been deleted.',
@@ -1038,6 +1116,45 @@ class AppLocale {
   };
 
   static const Map<String, dynamic> es = {
+    // Chile
+    ticketRutLabel: 'RUT',
+    ticketGiroLabel: 'Giro',
+    ticketNetLabel: 'Neto',
+    ticketVatLabel: 'IVA {rate}%',
+    ticketExemptLabel: 'Exento',
+    ticketListPriceDiscount: 'Lista {price}, desc. {discount}%',
+    boletaTitle: 'BOLETA ELECTRÓNICA N° {folio}',
+    boletaExemptTitle: 'BOLETA NO AFECTA O EXENTA ELECTRÓNICA N° {folio}',
+    boletaProvisionalTitle: 'Comprobante provisorio - boleta en proceso de timbraje',
+    boletaProvisionalNotice: 'Documento no válido como boleta',
+    siiFetchingStamp: 'Obteniendo folio y timbre…',
+    siiPendingTitle: 'Boleta pendiente',
+    siiPendingFolioBody: 'El SII aún no asigna folio a esta venta.',
+    siiPendingTedBody: 'La boleta N° {folio} aún no tiene timbre electrónico.',
+    siiRejectedTitle: 'Boleta rechazada',
+    siiRejectedBody: 'El SII rechazó esta boleta: {error}',
+    siiNotAvailableTitle: 'Sin facturación electrónica',
+    siiNotAvailableBody: 'El servidor no tiene la facturación electrónica del SII. Solo se puede imprimir un comprobante provisorio.',
+    siiNotElectronicBody: 'Este POS no emite boletas electrónicas; revise su tipo de documento. Solo se puede imprimir un comprobante provisorio.',
+    siiPendingHint: 'La venta queda como boleta pendiente; puede reimprimirla desde el detalle de la orden.',
+    siiPrintProvisional: 'Imprimir comprobante provisorio',
+    siiLater: 'Más tarde',
+    siiReprint: 'Reimprimir boleta',
+    siiSectionTitle: 'Boleta electrónica',
+    siiFolioLabel: 'Folio',
+    siiStatusLabel: 'Estado SII',
+    siiTrackIdLabel: 'Track ID',
+    siiErrorLabel: 'Error',
+    siiStateNotAvailable: 'Sin plugin SII',
+    siiStateNotElectronic: 'No electrónica',
+    siiStatePendingFolio: 'Esperando folio',
+    siiStatePendingTed: 'Esperando timbre',
+    siiStateReady: 'Lista para imprimir',
+    siiStateRejected: 'Rechazada',
+    rutReq: 'RUT *',
+    rutHint: '12345678-5',
+    invalidRut: 'RUT inválido. Use el formato 12345678-5',
+    rutWrongCheckDigit: 'RUT inválido: el dígito verificador debería ser {dv}',
     startupLoading: 'Iniciando la aplicación…',
     startupFailed: 'Primware no pudo completar el inicio.',
     startupHelp: 'Cierra la aplicación y contacta a soporte con el registro de inicio. Tus datos locales no se han eliminado.',

@@ -23,10 +23,14 @@ class TextfieldTheme extends StatefulWidget {
     this.focusNode,
     this.textAlign,
     this.fillColor,
+    this.errorText,
   });
 
   final String? texto;
   final String? pista;
+
+  /// Mensaje de error que se muestra bajo el campo (null = sin error).
+  final String? errorText;
   final IconData? icono;
   final TextAlign? textAlign;
   final TextEditingController? controlador;
@@ -108,6 +112,16 @@ class _TextfieldThemeState extends State<TextfieldTheme> {
         ),
         border: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(4)),
+        ),
+        errorText: widget.errorText,
+        errorMaxLines: 2,
+        errorBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.error),
+          borderRadius: const BorderRadius.all(Radius.circular(8)),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderSide: BorderSide(width: 2, color: Theme.of(context).colorScheme.error),
+          borderRadius: const BorderRadius.all(Radius.circular(8)),
         ),
         labelText: widget.texto,
         labelStyle: Theme.of(context).textTheme.bodyLarge,

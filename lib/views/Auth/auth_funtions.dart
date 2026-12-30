@@ -205,6 +205,7 @@ Future<bool> usuarioAuth({required BuildContext context, bool forceNewToken = fa
       bool success = await _loadUserData(context);
       await CountryModule.current.onAuthenticated();
       await _loadPOSData(context);
+      await CountryModule.current.onPosLoaded();
       await _loadPOSPrinterData();
       await _loadChartIDs();
       POSTenderType.isMultiPayment = await _posTenderExists();

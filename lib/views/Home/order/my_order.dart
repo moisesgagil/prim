@@ -192,6 +192,7 @@ class _OrderListPageState extends State<OrderListPage> {
   Future<void> _printTicket(Map<String, dynamic> order) async {
     final bool? confirm = await _printTicketConfirmation(context);
     if (confirm == true) {
+      if (POS.isPOS == true && mounted && await CountryModule.current.printPosSale(context, order)) return;
       try {
         final pdfBytes = POS.isPOS == true
             ? await CountryModule.current.posTicket(order, context: context)
@@ -1533,7 +1534,7 @@ class _OrderListPageState extends State<OrderListPage> {
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: [_buildSubtypePill(order), _buildDocStatusPill(order), if (hasCreditNote) _buildCreditMemoPill()],
+              children: [_buildSubtypePill(order), _buildDocStatusPill(order), if (hasCreditNote) _buildCreditMemoPill(), ?CountryModule.current.orderBadge(order)],
             ),
           ],
         ),

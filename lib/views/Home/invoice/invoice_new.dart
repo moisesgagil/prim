@@ -1,6 +1,7 @@
 import 'package:primware/country/money.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:primware/country/country_module.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:primware/API/user.api.dart';
 import 'package:primware/API/pos.api.dart';
@@ -462,7 +463,7 @@ class _InvoicePaymentPageState extends State<InvoicePaymentPage> {
                   fieldController: _customerFieldController,
                   labelText: AppLocale.customer.getString(context),
                   searchBy: 'TaxID',
-                  searchByText: 'Cédula',
+                  searchByText: CountryModule.current.taxIdName,
                   enabled: !_processingPayments,
                   onSearch: _searchCustomers,
                   onSubmit: (_) => _loadCustomers(),

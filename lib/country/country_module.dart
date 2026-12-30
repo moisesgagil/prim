@@ -10,7 +10,7 @@ import 'panama/panama_module.dart';
 /// Las vistas usan [current] y no preguntan por el país. Una columna de un país nunca se pide en
 /// el otro: el REST falla la consulta completa si la columna no existe.
 abstract class CountryModule {
-  /// Panamá, hasta que la etapa 3 permita elegir el país.
+  /// El de la localización elegida (ver `AppCountry`); Panamá si no hay ninguna.
   static CountryModule current = PanamaModule();
 
   /// `C_Country.CountryCode`.
@@ -20,6 +20,9 @@ abstract class CountryModule {
 
   /// Después de autenticar y antes de cargar los datos del POS.
   Future<void> onAuthenticated();
+
+  /// Después de cargar los datos del POS.
+  Future<void> onPosLoaded() async {}
 
   /// Al cerrar o vencer la sesión y al cambiar de organización.
   void resetSession();
@@ -43,6 +46,40 @@ abstract class CountryModule {
 
   /// Datos fiscales de `C_DocType` que la app conserva junto al tipo de documento.
   Map<String, dynamic> docTypeFields(dynamic docType);
+
+  // Identificación fiscal ---------------------------------------------------
+
+  /// Nombre de la identificación del cliente en las búsquedas.
+  String get taxIdName;
+
+  /// Identificación como se muestra en un campo y como se guarda en iDempiere.
+  String displayTaxId(String? value) => value ?? '';
+  String storedTaxId(String text) => text;
+
+  bool isPartnerTaxIdValid(String text) => true;
+  bool isIssuerTaxIdValid(String text) => text.trim().isNotEmpty;
+
+  /// Aviso al guardar la organización con una identificación inválida.
+  String issuerTaxIdError(BuildContext context);
+
+  Widget partnerTaxIdField(BuildContext context, TextEditingController controller);
+  Widget issuerTaxIdField(BuildContext context, TextEditingController controller);
+
+  // Órdenes -----------------------------------------------------------------
+
+  /// Lo que se agrega al `$expand` de `C_Order` (termina en coma) y al de su `C_Invoice`.
+  String get orderExpand => '';
+  String get orderInvoiceExpand => '';
+
+  /// Datos propios de una orden del REST que la app conserva.
+  Map<String, dynamic> orderFields(Map record) => const {};
+
+  /// Total de una línea en el detalle: [net] es `LineNetAmt` y [tax] el impuesto a su tasa.
+  double orderLineTotal({required double net, required double tax}) => net + tax;
+
+  /// Neto (`net`) e impuesto (`tax`) por nombre de impuesto, si el país los toma de iDempiere.
+  /// Vacío si la orden no los trae; null para calcularlos desde las líneas.
+  Map<String, Map<String, double>>? orderTaxSummary(Map<String, dynamic> order) => null;
 
   // Clientes ----------------------------------------------------------------
 
@@ -82,6 +119,16 @@ abstract class CountryModule {
 
   Future<Uint8List> posTicket(Map<String, dynamic> order, {required BuildContext context});
   Future<Uint8List> letterTicket(Map<String, dynamic> order, {required BuildContext context});
+
+  /// Imprime el ticket de una venta del POS si el país tiene su propio flujo; false si la vista
+  /// debe imprimir [posTicket].
+  Future<bool> printPosSale(BuildContext context, Map<String, dynamic> order) => Future.value(false);
+
+  /// Bloque fiscal bajo el encabezado de una venta del POS completada.
+  Widget? posSaleStatus(Map<String, dynamic> order, {required Color textColor}) => null;
+
+  /// Etiqueta fiscal de una orden en el historial.
+  Widget? orderBadge(Map<String, dynamic> order) => null;
 
   /// Estado fiscal de la orden para [orderFiscalPanel].
   Future<Map<String, dynamic>?> loadOrderFiscalInfo(Map<String, dynamic> order);

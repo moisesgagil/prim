@@ -11,6 +11,7 @@ class MoneyStyle {
     this.group = ',',
     this.decimal = '.',
     this.plainPrints = false,
+    this.signFirst = false,
   });
 
   final String? screenSymbol;
@@ -23,6 +24,9 @@ class MoneyStyle {
 
   /// El cierre de caja y el recibo de pago se imprimen sin separador de miles.
   final bool plainPrints;
+
+  /// Signo antes del símbolo en los negativos: `-$1.500` en vez de `$-1.500`.
+  final bool signFirst;
 }
 
 /// Único formateador de montos de la app y redondeo de los que se envían al servidor.
@@ -68,10 +72,15 @@ class Money {
 
   /// Monto en pantalla; acepta el texto de un campo editable.
   String screen(Object? value) =>
-      '$screenSymbol${amount(value is num ? value : num.tryParse(value?.toString().replaceAll(',', '.') ?? ''))}';
+      _withSymbol(screenSymbol, value is num ? value : num.tryParse(value?.toString().replaceAll(',', '.') ?? ''));
 
   /// Monto en documentos impresos.
-  String printed(num? value) => '$printSymbol${amount(value)}';
+  String printed(num? value) => _withSymbol(printSymbol, value);
+
+  String _withSymbol(String symbol, num? value) {
+    final text = amount(value);
+    return style.signFirst && text.startsWith('-') ? '-$symbol${text.substring(1)}' : '$symbol$text';
+  }
 
   /// Cierre de caja y recibo de pago impresos (ver [MoneyStyle.plainPrints]).
   String printedPlain(num? value) => style.plainPrints ? '$printSymbol${fixed(value ?? 0)}' : printed(value);

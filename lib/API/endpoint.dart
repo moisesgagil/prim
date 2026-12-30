@@ -11,6 +11,10 @@ class EndPoints {
   static const glitchTipKey = 'f413652e518149948c1f3cd1daeef52c';
   static String get postUserAuth => '${Base.baseURL}/api/v1/auth/tokens';
 
+  /// URL de un modelo por nombre de tabla, para tablas de plugins cuyos nombres viven en su propio
+  /// archivo de constantes (p. ej. `lib/country/chile/sii/sii_fields.dart`).
+  static String model(String tableName) => '${Base.baseURL}/api/v1/models/$tableName';
+
   static String get adUser => '${Base.baseURL}/api/v1/models/AD_User';
 
   static String get adOrg => '${Base.baseURL}/api/v1/models/AD_Org';

@@ -79,8 +79,8 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
   int? _printerConfigId;
   bool _printerConfigUnsaved = false;
 
-  bool get _isRucValid => taxIdController.text.trim().isNotEmpty;
-  bool get _canSave => !isLoading && _hasUnsavedChanges && _isRucValid;
+  bool get _isTaxIdValid => CountryModule.current.isIssuerTaxIdValid(taxIdController.text);
+  bool get _canSave => !isLoading && _hasUnsavedChanges && _isTaxIdValid;
 
   @override
   void initState() {
@@ -150,7 +150,7 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
     _currentCityName = settings['cityName']?.toString() ?? '';
 
     nameController.text = settings['name']?.toString() ?? '';
-    taxIdController.text = settings['taxId']?.toString() ?? '';
+    taxIdController.text = CountryModule.current.displayTaxId(settings['taxId']?.toString());
     dvController.text = settings['dv']?.toString() ?? '';
     phoneController.text = settings['phone']?.toString() ?? '';
     emailController.text = settings['email']?.toString() ?? '';
@@ -446,10 +446,10 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
   }
 
   Future<void> _saveOrganization() async {
-    if (!_isRucValid) {
+    if (!_isTaxIdValid) {
       ToastMessage.show(
         context: context,
-        message: '${AppLocale.identificationNumber.getString(context)}: ${AppLocale.requiredField.getString(context)}',
+        message: CountryModule.current.issuerTaxIdError(context),
         type: ToastType.warning,
       );
       return;
@@ -476,7 +476,7 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
       adOrgId: _adOrgId,
       cLocationId: _cLocationId,
       name: nameController.text,
-      taxId: taxIdController.text,
+      taxId: CountryModule.current.storedTaxId(taxIdController.text),
       dv: dvController.text,
       phone: phoneController.text,
       email: emailController.text,
@@ -509,7 +509,7 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
 
     if (success) {
       POSPrinter.headerName = nameController.text.trim();
-      POSPrinter.headerTaxID = taxIdController.text.trim();
+      POSPrinter.headerTaxID = CountryModule.current.storedTaxId(taxIdController.text).trim();
       POSPrinter.headerDV = dvController.text.trim();
       POSPrinter.headerPhone = phoneController.text.trim();
       POSPrinter.headerEmail = emailController.text.trim();
@@ -646,12 +646,7 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
                     final isWide = constraints.maxWidth >= 520;
                     final children = [
                       TextfieldTheme(controlador: nameController, texto: AppLocale.orgName.getString(context), icono: Icons.corporate_fare),
-                      TextfieldTheme(
-                        controlador: taxIdController,
-                        texto: '${AppLocale.identificationNumber.getString(context)} *',
-                        icono: Icons.badge_outlined,
-                        colorEmpty: taxIdController.text.trim().isEmpty,
-                      ),
+                      CountryModule.current.issuerTaxIdField(context, taxIdController),
                     ];
 
                     if (!isWide) {
@@ -680,6 +675,7 @@ class _OrgSettingsCardState extends State<OrgSettingsCard> {
                         inputType: TextInputType.phone,
                       ),
                     ];
+                    if (children.length == 1) return children.single; // el país no tiene DV
 
                     if (!isWide) {
                       return Column(children: [children[0], const SizedBox(height: 16), children[1]]);

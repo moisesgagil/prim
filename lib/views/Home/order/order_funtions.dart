@@ -393,6 +393,12 @@ bool isOrderUnconfirmed(String action, Map<String, dynamic>? order) {
   return action == 'CO' && status != 'CO' && status != 'CL';
 }
 
+/// `$expand` de las consultas de órdenes (detalle e historial).
+String get _orderExpand =>
+    'C_OrderLine(\$orderby=Created;\$expand=C_Tax_ID,M_Product_ID,C_Charge_ID),Bill_Location_ID,C_BPartner_ID,Bill_User_ID,'
+    'C_POSPayment,C_DocTypeTarget_ID,Ref_Order_ID,${CountryModule.current.orderExpand}'
+    'C_Invoice(\$select=C_Invoice_ID,RelatedInvoice_ID,DocStatus,C_DocType_ID${CountryModule.current.orderInvoiceExpand})';
+
 Future<Map<String, dynamic>?> fetchOrderById({
   required int orderId,
   required BuildContext context,
@@ -400,7 +406,7 @@ Future<Map<String, dynamic>?> fetchOrderById({
   try {
     final response = await get(
       Uri.parse(
-        '${EndPoints.cOrder}?\$filter=C_Order_ID eq $orderId&\$expand=C_OrderLine(\$orderby=Created;\$expand=C_Tax_ID,M_Product_ID,C_Charge_ID),Bill_Location_ID,C_BPartner_ID,Bill_User_ID,C_POSPayment,C_DocTypeTarget_ID,Ref_Order_ID,C_Invoice(\$select=C_Invoice_ID,RelatedInvoice_ID,DocStatus,C_DocType_ID)',
+        '${EndPoints.cOrder}?\$filter=C_Order_ID eq $orderId&\$expand=$_orderExpand',
       ),
       headers: {
         'Content-Type': 'application/json; charset=UTF-8',
@@ -448,6 +454,7 @@ Future<Map<String, dynamic>?> fetchOrderById({
         },
         'C_OrderLine': record['C_OrderLine'] ?? [],
         'C_Invoice': record['C_Invoice'] ?? [],
+        ...CountryModule.current.orderFields(record),
         'payments': record['C_POSPayment'] ?? [],
       };
       try {
@@ -772,7 +779,7 @@ Future<PagedResult<Map<String, dynamic>>> fetchOrdersPage({
       Uri.parse(
         '${EndPoints.cOrder}?\$top=$top&\$skip=$skip&\$filter=${filters.join(' and ')}'
         '&\$orderby=Created desc'
-        '&\$expand=C_OrderLine(\$orderby=Created;\$expand=C_Tax_ID,M_Product_ID,C_Charge_ID),Bill_Location_ID,C_BPartner_ID,Bill_User_ID,C_POSPayment,C_DocTypeTarget_ID,Ref_Order_ID,C_Invoice(\$select=C_Invoice_ID,RelatedInvoice_ID,DocStatus,C_DocType_ID)',
+        '&\$expand=$_orderExpand',
       ),
       headers: {
         'Content-Type': 'application/json; charset=UTF-8',
@@ -833,6 +840,7 @@ Future<PagedResult<Map<String, dynamic>>> fetchOrdersPage({
       },
       'C_OrderLine': record['C_OrderLine'] ?? [],
       'C_Invoice': record['C_Invoice'] ?? [],
+      ...CountryModule.current.orderFields(record),
       'payments': record['C_POSPayment'] ?? [],
       'DocStatus': record['DocStatus']['id'],
     };

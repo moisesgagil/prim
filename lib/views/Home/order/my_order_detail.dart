@@ -223,7 +223,8 @@ class OrderDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lines = (order['C_OrderLine'] as List?) ?? [];
-    final taxSummary = _calculateTaxSummary([order]);
+    final countryTaxes = CountryModule.current.orderTaxSummary(order);
+    final taxSummary = countryTaxes ?? _calculateTaxSummary([order]);
     final int? orderId = (order['id'] as int?);
     final fiscalFuture = CountryModule.current.loadOrderFiscalInfo(order);
 
@@ -421,6 +422,7 @@ class OrderDetailPage extends StatelessWidget {
               void actionPrint() async {
                 final bool? confirmPrintTicket = await _printTicketConfirmation(context);
                 if (confirmPrintTicket == true) {
+                  if (POS.isPOS == true && context.mounted && await CountryModule.current.printPosSale(context, order)) return;
                   try {
                     final pdfBytes = POS.isPOS == true ? await CountryModule.current.posTicket(order, context: context) : await CountryModule.current.letterTicket(order, context: context);
                     try {
@@ -677,6 +679,8 @@ class OrderDetailPage extends StatelessWidget {
                     ),
 
                     _buildHeader(order: order, context: context, fiscalFuture: fiscalFuture, hasCreditNote: hasCreditNote, textColor: textColor),
+                    if (POS.isPOS == true && !isReturn && isComplete)
+                      ?CountryModule.current.posSaleStatus(order, textColor: textColor),
 
                     _buildDashedDivider(),
 
@@ -702,7 +706,7 @@ class OrderDetailPage extends StatelessWidget {
                         final double net = (line['LineNetAmt'] as num).toDouble();
                         final double rate = (line['C_Tax_ID']['Rate'] as num).toDouble();
                         final double tax = net * (rate / 100);
-                        final double total = net + tax;
+                        final double total = CountryModule.current.orderLineTotal(net: net, tax: tax);
 
                         final double priceList = (line['PriceList'] as num?)?.toDouble() ?? price;
                         final double discountPct =
@@ -793,6 +797,7 @@ class OrderDetailPage extends StatelessWidget {
 
                     _buildFinalSummary(
                       taxSummary: taxSummary,
+                      showTaxes: countryTaxes == null || countryTaxes.isNotEmpty,
                       grandTotal: (order['GrandTotal'] as num).toDouble(),
                       context: context,
                       textColor: textColor,
@@ -942,6 +947,7 @@ class OrderDetailPage extends StatelessWidget {
 
   Widget _buildFinalSummary({
     required Map<String, Map<String, double>> taxSummary,
+    required bool showTaxes,
     required double grandTotal,
     required BuildContext context,
     required Color textColor,
@@ -952,7 +958,7 @@ class OrderDetailPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        if (showTaxes) Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(AppLocale.grossTotal.getString(context), style: TextStyle(color: Colors.grey.shade600)),
@@ -978,7 +984,7 @@ class OrderDetailPage extends StatelessWidget {
             ),
           ),
         ),
-        if (taxSummary.isEmpty)
+        if (showTaxes && taxSummary.isEmpty)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
