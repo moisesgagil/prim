@@ -10,6 +10,7 @@ import 'sii/sii_capabilities.dart';
 import 'sii/sii_document.dart';
 import '../../API/token.api.dart';
 import '../../localization/app_locale.dart';
+import '../../shared/toast_message.dart';
 import 'chile_tickets.dart';
 import 'pending_boleta_store.dart';
 
@@ -37,7 +38,8 @@ Future<void> printTicketPdf(Uint8List bytes, {required String filename}) async {
 /// Ticket POS de una venta según su estado SII (plan de boletas, sección 5):
 ///
 /// 1. Consulta folio y timbre con reintentos cortos, mostrando "Obteniendo folio y timbre…".
-/// 2. Si están listos, imprime la boleta y saca la venta de las pendientes.
+/// 2. Si están listos, imprime la boleta y saca la venta de las pendientes. Si no se pudo imprimir
+///    (p. ej. un timbre dañado), avisa y la deja pendiente.
 /// 3. Si no, pregunta: reintentar, imprimir comprobante provisorio o dejarlo para más tarde.
 ///    En los dos últimos casos la venta queda como boleta pendiente de impresión, salvo que el
 ///    servidor o el POS no emitan boletas (ahí solo se ofrece el comprobante provisorio).
@@ -59,8 +61,17 @@ Future<void> printPosBoleta(BuildContext context, Map<String, dynamic> order) as
     if (!context.mounted) return;
 
     if (document.isStamped) {
-      await _printTicket(context, order, document, filename);
-      if (orderId != null) await PendingBoletaStore.instance.remove(orderId);
+      final printed = await _printTicket(context, order, document, filename);
+      if (orderId != null) {
+        if (printed) {
+          await PendingBoletaStore.instance.remove(orderId);
+        } else {
+          await PendingBoletaStore.instance.upsert(orderId: orderId, invoiceId: invoiceId, documentNo: documentNo);
+        }
+      }
+      if (!printed && context.mounted) {
+        ToastMessage.show(context: context, message: AppLocale.siiPrintError.getString(context), type: ToastType.failure);
+      }
       return;
     }
 
@@ -208,12 +219,15 @@ Future<_PendingChoice?> _askWhatToDo(BuildContext context, SiiDocument document)
   );
 }
 
-Future<void> _printTicket(BuildContext context, Map<String, dynamic> order, SiiDocument? document, String filename) async {
+/// Devuelve si se generó y se envió a imprimir o compartir.
+Future<bool> _printTicket(BuildContext context, Map<String, dynamic> order, SiiDocument? document, String filename) async {
   try {
     final bytes = await generateBoletaTicket(order, context: context, sii: document);
     await printTicketPdf(bytes, filename: filename);
+    return true;
   } catch (e) {
     CurrentLogMessage.add('No se pudo imprimir el ticket $filename: $e', level: 'ERROR', tag: 'ticket');
+    return false;
   }
 }
 

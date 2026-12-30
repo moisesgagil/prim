@@ -1,6 +1,7 @@
 // Chile dentro de la app común: qué pide al servidor y qué muestran las pantallas. Un país nunca
 // pide columnas del otro.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primware/API/pos.api.dart';
 import 'package:primware/country/chile/boleta_print_flow.dart';
@@ -26,6 +27,7 @@ import '../panama/apoyo.dart';
 import '../panama/clientes_test.dart' as clientes;
 import '../panama/login_test.dart' show respuestasDeLogin;
 import '../panama/organizacion_test.dart' as organizacion;
+import 'timbre_test.dart' show tedDePrueba;
 
 final soloPanama = RegExp(r'FE_|\bdv\b|TipoClienteFE|factelecsync');
 final soloChile = RegExp(r'CDS_DTE|DTE_|XMLTED|C_OrderTax|C_InvoiceTax');
@@ -216,10 +218,10 @@ Future<void> main() async {
   });
 
   group('impresión de la venta', () {
-    Future<void> imprimir(WidgetTester tester, Map<String, Object?> respuestas, String boton) async {
+    Future<void> imprimir(WidgetTester tester, Map<String, Object?> respuestas, [String? boton]) async {
       final servidor = ServidorFalso({
         ...respuestas,
-        'GET /models/C_Invoice/1000004': {'C_DocType_ID': {'id': 200}},
+        'GET /models/C_Invoice/1000004': {'C_DocType_ID': {'id': 200}, 'DTE_Folio': respuestas['folio']},
         'GET /models/C_DocType/200': {'CDS_DTE_DocReferenceType_ID': {'id': 9}},
         'GET /models/CDS_DTE_DocReferenceType/9': {'Value': '39'},
       });
@@ -231,7 +233,7 @@ Future<void> main() async {
         for (var i = 0; i < 15; i++) {
           await tester.pump(const Duration(seconds: 1));
         }
-        await tester.tap(find.text(boton));
+        if (boton != null) await tester.tap(find.text(boton));
         await tester.pumpAndSettle();
         await fin;
       });
@@ -250,6 +252,43 @@ Future<void> main() async {
       usar(PanamaModule());
       expect(CountryModule.current.orderBadge(const {'id': 1000005}), null);
     });
+
+    Map<String, Object?> conTimbre(String ted) => {
+      ...pluginInstalado(),
+      'folio': '1234',
+      'GET CDS_DTE_ReceptionLog': registros([{'XMLTED': ted}]),
+    };
+
+    testWidgets('con folio y timbre imprime la boleta y sale de las pendientes', (tester) async {
+      const canal = MethodChannel('net.nfet.printing');
+      final impresos = <Uint8List>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, (llamada) async {
+        if (llamada.method == 'listPrinters') return const [];
+        if (llamada.method == 'sharePdf') impresos.add((llamada.arguments as Map)['doc'] as Uint8List);
+        return 1;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(canal, null));
+      await PendingBoletaStore.instance.upsert(orderId: 1000005);
+      await imprimir(tester, conTimbre(tedDePrueba()));
+      final texto = describirPdf(impresos.single);
+      expect(texto, contains('BOLETA ELECTRÓNICA N° 1234'));
+      expect(texto, contains('Timbre Electrónico SII'));
+      expect(await PendingBoletaStore.instance.load(), isEmpty);
+    });
+
+    testWidgets('si el timbre no se puede imprimir avisa y la boleta queda pendiente', (tester) async {
+      await imprimir(tester, conTimbre(tedDePrueba(folio: '99')));
+      expect((await PendingBoletaStore.instance.load()).single.orderId, 1000005);
+      await tester.pump(const Duration(seconds: 10));
+    });
+  });
+
+  test('el historial toma el IVA de la orden; Panamá sigue restando las líneas', () {
+    final orden = {...registroOrden(), 'GrandTotal': 72910, 'TotalLines': 72910};
+    expect(CountryModule.current.orderTotals(orden), (subtotal: 61269.0, tax: 11641.0));
+    expect(CountryModule.current.orderTotals({...orden, 'C_OrderTax': [], 'C_Invoice': []}), (subtotal: 72910.0, tax: 0.0));
+    usar(PanamaModule());
+    expect(CountryModule.current.orderTotals({...orden, 'GrandTotal': 107, 'TotalLines': 100}), (subtotal: 100.0, tax: 7.0));
   });
 
   test('negativos con el signo antes del símbolo, solo en Chile', () {

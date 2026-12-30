@@ -1314,9 +1314,8 @@ class _OrderListPageState extends State<OrderListPage> {
   Widget _buildOrderCard(Map<String, dynamic> order) {
     final bool isComplete = (order['DocStatus'] == 'CO');
     final bool isReturn = _isReturnOrder(order);
-    final double totalLines = double.tryParse(order['TotalLines']?.toString() ?? '0') ?? 0;
     final double grandTotal = double.tryParse(order['GrandTotal']?.toString() ?? '0') ?? 0;
-    final double taxAmount = grandTotal - totalLines;
+    final totals = CountryModule.current.orderTotals(order);
 
     final List invoices = order['C_Invoice'] ?? [];
     final bool hasCreditNote = !isReturn && order['hasActiveReturn'] == true;
@@ -1509,12 +1508,12 @@ class _OrderListPageState extends State<OrderListPage> {
                     children: [
                       _buildAmountItem(
                         label: AppLocale.subtotal.getString(context),
-                        value: Money.current.amount(totalLines),
+                        value: Money.current.amount(totals.subtotal),
                         icon: Icons.receipt_long_outlined,
                       ),
                       _buildAmountItem(
                         label: AppLocale.taxes.getString(context),
-                        value: Money.current.amount(taxAmount),
+                        value: Money.current.amount(totals.tax),
                         icon: Icons.account_balance_wallet_outlined,
                       ),
                       _buildAmountItem(

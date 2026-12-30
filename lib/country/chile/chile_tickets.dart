@@ -16,6 +16,42 @@ import 'boleta_ticket.dart';
 import 'rut.dart';
 import 'sii/sii_document.dart';
 import 'sii/sii_session.dart';
+import 'sii/sii_stamp.dart';
+
+/// Timbre electrónico y sus leyendas. El instructivo del SII pide PDF417 con corrección de errores
+/// nivel 5, entre 5x2 y 9x4 cm; en el rollo ocupa todo el ancho útil (6,5 x 2,6 cm).
+pw.Widget _siiStamp(Uint8List stamp, SiiEmitter? emitter) {
+  const ratio = 2.5;
+  const width = 65 * PdfPageFormat.mm;
+  String text(String key) => AppLocale.es[key] as String;
+  final number = emitter?.resolutionNumber;
+  final date = emitter?.resolutionDate;
+  final style = pw.TextStyle(fontSize: 7);
+  return pw.Column(
+    children: [
+      pw.BarcodeWidget.fromBytes(
+        data: stamp,
+        barcode: pw.Barcode.pdf417(
+          securityLevel: pw.Pdf417SecurityLevel.level5,
+          moduleHeight: 3,
+          preferredRatio: ratio,
+        ),
+        width: width,
+        height: width / ratio,
+        drawText: false,
+      ),
+      pw.SizedBox(height: 4),
+      pw.Text(text(AppLocale.siiStampLabel), style: style),
+      if (number != null && date != null)
+        pw.Text(
+          text(AppLocale.siiResolutionLabel).replaceAll('{number}', number).replaceAll('{year}', '${date.year}'),
+          style: style,
+        ),
+      pw.Text(text(AppLocale.siiVerifyLabel), style: style),
+      pw.SizedBox(height: 6),
+    ],
+  );
+}
 
 /// Ticket POS chileno (rollo de 75 mm): boleta si el SII ya entregó folio y timbre ([sii]);
 /// si no, comprobante provisorio.
@@ -36,6 +72,16 @@ Future<Uint8List> generateBoletaTicket(
 
   final orgId = order['AD_Org_ID'] is Map ? order['AD_Org_ID']['id'] as int? : order['AD_Org_ID'] as int?;
   final ticket = BoletaTicket.fromOrder(order, emitter: emitter ?? await SiiSession.emitterFor(orgId), sii: sii);
+
+  // Antes de dibujar: si el timbre no se puede imprimir, no hay boleta.
+  final stamp = ticket.isProvisional ? null : siiStampBytes(sii!);
+  if (stamp != null && (ticket.emitter?.resolutionNumber == null || ticket.emitter?.resolutionDate == null)) {
+    CurrentLogMessage.add(
+      'Boleta ${sii!.folio}: falta el número o la fecha de la resolución SII en la configuración del emisor.',
+      level: 'WARNING',
+      tag: 'SII',
+    );
+  }
 
   if (ticket.emitter == null) {
     CurrentLogMessage.add(
@@ -199,6 +245,7 @@ Future<Uint8List> generateBoletaTicket(
             ),
             pw.SizedBox(height: 10),
 
+            if (stamp != null) _siiStamp(stamp, ticket.emitter),
             documentNumberBarcode(ticket.documentNo, isPOS: true),
 
             if (hasHeaderValue(POSPrinter.footer1)) centered(POSPrinter.footer1!),

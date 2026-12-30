@@ -81,6 +81,17 @@ abstract class CountryModule {
   /// Vacío si la orden no los trae; null para calcularlos desde las líneas.
   Map<String, Map<String, double>>? orderTaxSummary(Map<String, dynamic> order) => null;
 
+  /// Subtotal e impuestos del historial. Con impuesto incluido `TotalLines` ya lo trae, así que
+  /// se usan los de [orderTaxSummary] si los hay.
+  ({double subtotal, double tax}) orderTotals(Map<String, dynamic> order) {
+    double number(String key) => double.tryParse(order[key]?.toString() ?? '0') ?? 0;
+    final total = number('GrandTotal'), lines = number('TotalLines');
+    final taxes = orderTaxSummary(order);
+    if (taxes == null || taxes.isEmpty) return (subtotal: lines, tax: total - lines);
+    final tax = taxes.values.fold(0.0, (sum, row) => sum + (row['tax'] ?? 0));
+    return (subtotal: total - tax, tax: tax);
+  }
+
   // Clientes ----------------------------------------------------------------
 
   /// `$select` completo de `C_BPartner`.

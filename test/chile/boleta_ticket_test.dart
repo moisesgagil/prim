@@ -14,6 +14,8 @@ import 'package:primware/country/country_module.dart';
 import 'package:primware/country/money.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'timbre_test.dart' show tedDePrueba;
+
 /// Fila de impuesto como la devuelve el REST con `C_Tax_ID` expandido.
 Map<String, dynamic> taxRow(num base, num amount, {num rate = 19, bool exempt = false}) => {
   'C_Tax_ID': {'id': exempt ? 1000002 : 1000001, 'Name': exempt ? 'Exento' : 'IVA 19%', 'Rate': rate, 'IsTaxExempt': exempt},
@@ -263,7 +265,7 @@ Future<void> main() async {
     );
     await tester.pumpAndSettle();
 
-    for (final sii in const [null, SiiDocument(dteCode: '39', folio: '1234', ted: '<TED/>')]) {
+    for (final sii in [null, SiiDocument(dteCode: '39', folio: '1234', ted: tedDePrueba())]) {
       final bytes = await generateBoletaTicket(order80006(), context: context, emitter: storeCentral, sii: sii);
       expect(bytes.length, greaterThan(1000));
       expect(ascii.decode(bytes.sublist(0, 5)), '%PDF-');

@@ -1,5 +1,9 @@
 class AppLocale {
   // Chile: RUT y boletas del SII
+  static const String siiStampLabel = 'siiStampLabel';
+  static const String siiResolutionLabel = 'siiResolutionLabel';
+  static const String siiVerifyLabel = 'siiVerifyLabel';
+  static const String siiPrintError = 'siiPrintError';
   static const String ticketRutLabel = 'ticketRutLabel';
   static const String ticketGiroLabel = 'ticketGiroLabel';
   static const String ticketNetLabel = 'ticketNetLabel';
@@ -558,6 +562,10 @@ class AppLocale {
 
   static const Map<String, dynamic> en = {
     // Chile
+    siiStampLabel: 'SII Electronic Stamp',
+    siiResolutionLabel: 'Res. No. {number} of {year}',
+    siiVerifyLabel: 'Verify document: www.sii.cl',
+    siiPrintError: 'The receipt could not be printed. It stays pending; check the log.',
     ticketRutLabel: 'RUT',
     ticketGiroLabel: 'Business activity',
     ticketNetLabel: 'Net',
@@ -1117,6 +1125,10 @@ class AppLocale {
 
   static const Map<String, dynamic> es = {
     // Chile
+    siiStampLabel: 'Timbre Electrónico SII',
+    siiResolutionLabel: 'Res. N° {number} de {year}',
+    siiVerifyLabel: 'Verifique documento: www.sii.cl',
+    siiPrintError: 'No se pudo imprimir la boleta. Queda pendiente; revise el registro.',
     ticketRutLabel: 'RUT',
     ticketGiroLabel: 'Giro',
     ticketNetLabel: 'Neto',
