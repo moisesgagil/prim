@@ -141,6 +141,7 @@ class _LoginPageState extends State<LoginPage> {
                   value: countryCode,
                   options: AppCountry.options,
                   showSearchBox: false,
+                  shrinkMenu: true,
                   labelText: AppLocale.appCountry.getString(context),
                   onChanged: (code) {
                     if (code != null) setDialogState(() => countryCode = code);

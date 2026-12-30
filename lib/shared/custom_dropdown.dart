@@ -9,6 +9,9 @@ class SearchableDropdown<T> extends StatelessWidget {
   final String labelText;
   final void Function(T?)? onChanged;
   final bool isEnabled, showSearchBox;
+
+  /// Ajusta el alto del menú a las opciones en vez de ocupar siempre el máximo.
+  final bool shrinkMenu;
   final String Function(Map<String, dynamic>)? displayItem;
   final void Function(String)? onCreate;
 
@@ -22,6 +25,7 @@ class SearchableDropdown<T> extends StatelessWidget {
     this.onCreate,
     this.displayItem,
     this.showSearchBox = true,
+    this.shrinkMenu = false,
     this.idKey = 'id',
     this.nameKey = 'name',
   });
@@ -94,6 +98,7 @@ class SearchableDropdown<T> extends StatelessWidget {
       ),
       popupProps: PopupProps.menu(
         showSearchBox: showSearchBox,
+        fit: shrinkMenu ? FlexFit.loose : FlexFit.tight,
         emptyBuilder: (context, searchEntry) {
           return Center(
             child: Column(
