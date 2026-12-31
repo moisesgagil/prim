@@ -13,8 +13,6 @@ import 'login_view.dart';
 
 /// Borra de la memoria todo lo de la sesión actual.
 Future<void> clearSession() async {
-  ProductSyncController.instance.cancelForSessionChange();
-  BPartnerSyncController.instance.cancelForSessionChange();
   // Limpiar controladores
   usuarioController.clear();
   claveController.clear();
@@ -38,13 +36,18 @@ Future<void> clearSession() async {
   UserData.imageBytes = null;
   UserData.rolName = null;
   UserData.organizations = [];
-  await UserData.clearCache(); // Limpiar caché persistente
 
   // Limpiar datos POS
   POS.resetSession();
 
   POSPrinter.logo = null;
   POSPrinter.isLogoSet = false;
+
+  // Al final: avisan a las pantallas abiertas, que ya deben ver la sesión cerrada, y la espera del
+  // caché persistente no debe dejar la sesión borrada a medias.
+  ProductSyncController.instance.cancelForSessionChange();
+  BPartnerSyncController.instance.cancelForSessionChange();
+  await UserData.clearCache();
 }
 
 /// Preferencias que solo valen para el servidor y la localización donde se guardaron.

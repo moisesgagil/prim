@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:primware/API/token.api.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 import 'package:primware/API/user.api.dart';
@@ -633,7 +634,7 @@ class _OrderNewPageState extends State<OrderNewPage> {
   }
 
   Future<void> _onProductRepositoryChanged() async {
-    if (!mounted || productOptions.isEmpty) {
+    if (!mounted || Token.auth == null || productOptions.isEmpty) {
       return;
     }
     if (_applyingProductRepositoryUpdate) {
@@ -648,6 +649,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
         priceListID: bpartnerPriceListID,
       );
       if (mounted) setState(() => productOptions = page.records);
+    } catch (_) {
+      // Sesión cerrada durante la carga: ya no hay nada que mostrar.
+      if (mounted && Token.auth != null) rethrow;
     } finally {
       _applyingProductRepositoryUpdate = false;
       if (_productRepositoryUpdatePending && mounted) {

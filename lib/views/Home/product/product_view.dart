@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:primware/API/token.api.dart';
 import 'package:primware/API/pos.api.dart';
 import 'package:primware/shared/animated_action_button.dart';
 import 'package:flutter_localization/flutter_localization.dart';
@@ -68,7 +69,7 @@ class _ProductListPageState extends State<ProductListPage> {
   }
 
   Future<void> _onRepositoryChanged() async {
-    if (!mounted) return;
+    if (!mounted || Token.auth == null) return;
     if (_applyingRepositoryUpdate) {
       _repositoryUpdatePending = true;
       return;
@@ -85,6 +86,9 @@ class _ProductListPageState extends State<ProductListPage> {
         _products = page.records;
         _rowCount = page.rowCount;
       });
+    } catch (_) {
+      // Sesión cerrada durante la carga: ya no hay nada que mostrar.
+      if (mounted && Token.auth != null) rethrow;
     } finally {
       _applyingRepositoryUpdate = false;
       if (_repositoryUpdatePending && mounted) {

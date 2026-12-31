@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:primware/country/money.dart';
 import 'package:flutter/material.dart';
+import 'package:primware/API/token.api.dart';
 import 'package:flutter_localization/flutter_localization.dart';
 
 import '../../../localization/app_locale.dart';
@@ -168,7 +169,7 @@ class _ProductSelectionPopupState extends State<ProductSelectionPopup> with Sing
   }
 
   Future<void> _onRepositoryChanged() async {
-    if (!mounted) return;
+    if (!mounted || Token.auth == null) return;
     if (_applyingRepositoryUpdate) {
       _repositoryUpdatePending = true;
       return;
@@ -205,6 +206,9 @@ class _ProductSelectionPopupState extends State<ProductSelectionPopup> with Sing
           _selectedProducts[item['id'] as int] = item;
         }
       });
+    } catch (_) {
+      // Sesión cerrada durante la carga: ya no hay nada que mostrar.
+      if (mounted && Token.auth != null) rethrow;
     } finally {
       _applyingRepositoryUpdate = false;
       if (_repositoryUpdatePending && mounted) {
